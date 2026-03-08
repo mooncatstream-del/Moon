@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С 8 Марта! 🌹</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            position: relative; /* Для позиционирования сердец */
+        }
+
+        .deck {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            cursor: pointer; /* Подсказка, что можно кликать */
+        }
+
+        .card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            transition: transform 0.8s ease-in-out, z-index 0s, opacity 0.8s ease-in-out;
+            backface-visibility: hidden;
+        }
+
+        /* Позиционные классы */
+        .position-1 { z-index: 4; transform: translate(0, 0) scale(1); opacity: 1; }
+        .position-2 { z-index: 3; transform: translate(10px, 10px) scale(0.98); opacity: 1; }
+        .position-3 { z-index: 2; transform: translate(20px, 20px) scale(0.96); opacity: 1; }
+        .position-4 { z-index: 1; transform: translate(30px, 30px) scale(0.94); opacity: 1; }
+
+        /* Анимация цикла */
+        .deck.cycle .position-1 {
+            transform: translate(40px, 40px) scale(0.92);
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        .deck.cycle .position-2 {
+            transform: translate(0, 0) scale(1);
+            z-index: 4;
+        }
+
+        .deck.cycle .position-3 {
+            transform: translate(10px, 10px) scale(0.98);
+            z-index: 3;
+        }
+
+        .deck.cycle .position-4 {
+            transform: translate(20px, 20px) scale(0.96);
+            z-index: 2;
+        }
+
+        /* Уникальные фоны по ID */
+        #card1 { background: linear-gradient(to bottom, #fff0f6, #ffe4e6); }
+        #card2 { background: linear-gradient(to bottom, #ffe4e6, #fff0f6); }
+        #card3 { background: linear-gradient(to bottom, #fff0f6, #ffd6e7); }
+        #card4 { background: linear-gradient(to bottom, #ffd6e7, #fff0f6); }
+
+        h1 {
+            color: #d63384;
+            font-size: 36px;
+            margin: 10px 0;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        p {
+            color: #831843;
+            font-size: 18px;
+            margin: 10px 0;
+            animation: fadeIn 3s ease-in-out;
+        }
+
+        .custom-image {
+            width: 200px;
+            height: auto;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1; /* За карточками */
+        }
+
+        .heart {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ff69b4;
+            transform: rotate(45deg);
+            animation: float 6s linear infinite;
+            opacity: 0.7;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ff69b4;
+            border-radius: 50%;
+        }
+
+        .heart::before {
+            top: -15px;
+            left: 0;
+        }
+
+        .heart::after {
+            left: -15px;
+            top: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(45deg); opacity: 0.7; }
+            100% { transform: translateY(-120vh) rotate(45deg); opacity: 0; }
+        }
+
+        .instruction {
+            position: absolute;
+            top: 10px;
+            color: #831843;
+            font-size: 16px;
+            text-align: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="instruction">Для единственной и неповторимой кошкожены))!</div>
+    <div class="deck" id="deck">
+        <div class="card position-1" id="card1">
+            <h1>С 8 Марта!</h1>
+            <img src="https://fv5-5.files.fm/thumb_show.php?i=tpz8c9jg25&view&v=1&PHPSESSID=245339df5ceae7795ad263149b1c2ebf52e53d6e" alt="Твоя картинка 1" class="custom-image">
+            <p>Милашка, пусть этот день принесет тебе море хороших эмоций и улыбок! <3</p>
+        </div>
+        <div class="card position-2" id="card2">
+            <h1>Ты - чудо!</h1>
+            <img src="https://fv5-5.files.fm/thumb_show.php?i=xvrwpr32pr&view&v=1&PHPSESSID=245339df5ceae7795ad263149b1c2ebf52e53d6e" alt="Твоя картинка 2" class="custom-image">
+            <p>Твоя красота освещает мир вокруг. Ты прям как самая яркая звезда!</p>
+        </div>
+        <div class="card position-3" id="card3">
+            <h1>Любви и радости!</h1>
+            <img src="https://fv5-5.files.fm/thumb_show.php?i=shxa87fabe&view&v=1&PHPSESSID=245339df5ceae7795ad263149b1c2ebf52e53d6e" alt="Твоя картинка 3" class="custom-image">
+            <p>Пусть каждый день будет наполнен теплом и нежностью))) </p>
+        </div>
+        <div class="card position-4" id="card4">
+            <h1>С праздником!</h1>
+            <img src="https://fv5-5.files.fm/thumb_show.php?i=q62ymuqux7&view&v=1&PHPSESSID=245339df5ceae7795ad263149b1c2ebf52e53d6e" alt="Твоя картинка 4" class="custom-image">
+            <p>Ты заслуживаешь всего самого лучшего в жизни! (меня :3)</p>
+        </div>
+    </div>
+    <div class="hearts"></div>
+
+    <script>
+        // Перемещение верхней карты в конец по клику с анимацией под стопку
+        const deck = document.getElementById('deck');
+        deck.addEventListener('click', () => {
+            deck.classList.add('cycle');
+            setTimeout(() => {
+                // Переместить первую карту в конец
+                const firstCard = deck.firstElementChild;
+                deck.appendChild(firstCard);
+
+                // Удалить класс cycle
+                deck.classList.remove('cycle');
+
+                // Обновить позиционные классы для всех карт
+                const cards = deck.querySelectorAll('.card');
+                cards.forEach((card, index) => {
+                    // Удалить все position- классы
+                    card.classList.remove('position-1', 'position-2', 'position-3', 'position-4');
+                    // Добавить новый на основе позиции
+                    card.classList.add(`position-${index + 1}`);
+                });
+
+                // Нет нужды в inline стилях, классы берут верх
+            }, 800); // Синхронизировано с transition (0.8s)
+        });
+
+        // Генерация случайных сердец
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.bottom = '0px'; // Стартуют снизу
+            heart.style.animationDuration = Math.random() * 4 + 4 + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.querySelector('.hearts').appendChild(heart);
+            setTimeout(() => heart.remove(), 8000);
+        }
+        setInterval(createHeart, 200);
+    </script>
+</body>
+</html>
