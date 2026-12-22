@@ -569,242 +569,198 @@
   </div>
 </div>
 <script>
-  const RANKS = ["Эпик", "Легенда", "Мифический", "Мифическая честь", "Мифическая слава"];
-  const PRICES = [15, 20, 25, 30, 35];
-  const SUBCOUNT = [5, 5, 0, 0, 0];
-  const MINSTARS = [0, 0, 0, 25, 50];
-  const MAXSTARS = [5, 5, 25, 50, 100];
-  const STARS_PER_SUB = 5;
-  const STARS_TO_PROMOTE = 1;
+const RANKS = ["Эпик", "Легенда", "Мифический", "Мифическая честь", "Мифическая слава"];
+const PRICES = [15, 20, 25, 30, 35];
+const SUBCOUNT = [5, 5, 0, 0, 0];
+const MINSTARS = [0, 0, 0, 25, 50];
+const MAXSTARS = [5, 5, 25, 50, 100];
+const STARS_PER_SUB = 5;
+const STARS_TO_PROMOTE = 1;
 
-  function init() {
-    const startRank = document.getElementById('startRank');
-    const endRank = document.getElementById('endRank');
-    startRank.innerHTML = '';
-    endRank.innerHTML = '';
-    for (let i = 0; i < RANKS.length; i++) {
-      startRank.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
-      endRank.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
-    }
-    document.getElementById('startRank').value = 0;
-    document.getElementById('endRank').value = 0;
-    updateStartBlock();
+function init() {
+  const startRank = document.getElementById('startRank');
+  const endRank = document.getElementById('endRank');
+  startRank.innerHTML = '';
+  endRank.innerHTML = '';
+  for (let i = 0; i < RANKS.length; i++) {
+    startRank.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
+    endRank.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
   }
+  startRank.value = 0;
+  endRank.value = 0;
+  updateStartBlock();
+}
 
-  function updateStartBlock() {
-    const sR = parseInt(document.getElementById('startRank').value);
-    const sSub = document.getElementById('startSub');
-    const sStars = document.getElementById('startStars');
-    if (SUBCOUNT[sR] > 0) {
-      sSub.style.display = 'block';
-      sSub.innerHTML = '';
-      for (let i = SUBCOUNT[sR]; i >= 1; i--) {
-        sSub.innerHTML += `<option value="${i}">${i}</option>`;
-      }
-      sSub.value = SUBCOUNT[sR];
-      document.getElementById('startSubLabel').style.display = 'block';
+function updateStartBlock() {
+  const sR = parseInt(document.getElementById('startRank').value);
+  const sSub = document.getElementById('startSub');
+  const sStars = document.getElementById('startStars');
+  if (SUBCOUNT[sR] > 0) {
+    sSub.style.display = 'block';
+    sSub.innerHTML = '';
+    for (let i = SUBCOUNT[sR]; i >= 1; i--) {
+      sSub.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+    sSub.value = SUBCOUNT[sR];
+    document.getElementById('startSubLabel').style.display = 'block';
+  } else {
+    sSub.style.display = 'none';
+    document.getElementById('startSubLabel').style.display = 'none';
+  }
+  sStars.value = "";
+  sStars.placeholder = `${MINSTARS[sR]} - ${MAXSTARS[sR]}`;
+  updateEndRankOptions();
+}
+
+function checkStartStarsText() {
+  const sR = parseInt(document.getElementById('startRank').value);
+  const sStars = document.getElementById('startStars');
+  const num = parseInt(sStars.value.trim());
+  if (isNaN(num) || num < MINSTARS[sR]) sStars.value = MINSTARS[sR];
+  else if (num > MAXSTARS[sR]) sStars.value = MAXSTARS[sR];
+  else sStars.value = num;
+  updateEndRankOptions();
+}
+
+function updateEndRankOptions() {
+  const sR = parseInt(document.getElementById('startRank').value);
+  const eR = document.getElementById('endRank');
+  const current = parseInt(eR.value);
+  eR.innerHTML = '';
+  for (let i = sR; i < RANKS.length; i++) {
+    eR.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
+  }
+  eR.value = current >= sR ? current : sR;
+  updateEndBlock();
+}
+
+function updateEndBlock() {
+  const sR = parseInt(document.getElementById('startRank').value);
+  const sSub = SUBCOUNT[sR] > 0 ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
+  const sStars = parseInt(document.getElementById('startStars').value || 0);
+  const eR = parseInt(document.getElementById('endRank').value);
+  const eSubSelect = document.getElementById('endSub');
+  const eSubLabel = document.getElementById('endSubLabel');
+  const eStarsInput = document.getElementById('endStars');
+  if (SUBCOUNT[eR] > 0) {
+    eSubSelect.style.display = 'block';
+    eSubSelect.innerHTML = '';
+    for (let i = SUBCOUNT[eR]; i >= 1; i--) {
+      if (eR === sR && i > sSub) continue;
+      eSubSelect.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+    eSubSelect.value = eSubSelect.options.length > 0 ? eSubSelect.options[0].value : 1;
+    eSubLabel.style.display = 'block';
+  } else {
+    eSubSelect.style.display = 'none';
+    eSubLabel.style.display = 'none';
+  }
+  let minEndStars = MINSTARS[eR];
+  if (eR === sR && (SUBCOUNT[eR] === 0 || parseInt(eSubSelect.value) === sSub)) {
+    minEndStars = Math.max(MINSTARS[eR], sStars + 1);
+  }
+  eStarsInput.value = "";
+  eStarsInput.placeholder = `${minEndStars} - ${MAXSTARS[eR]}`;
+}
+
+function checkEndStarsText() {
+  const sR = parseInt(document.getElementById('startRank').value);
+  const eR = parseInt(document.getElementById('endRank').value);
+  const sSub = SUBCOUNT[sR] > 0 ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
+  const eSub = SUBCOUNT[eR] > 0 ? parseInt(document.getElementById('endSub').value || 1) : 0;
+  const sStars = parseInt(document.getElementById('startStars').value || MINSTARS[sR]);
+  const input = document.getElementById('endStars');
+  let min = MINSTARS[eR];
+  if (eR === sR && eSub === sSub) min = Math.max(min, sStars + 1);
+  const num = parseInt(input.value.trim());
+  if (isNaN(num) || num < min) input.value = min;
+  else if (num > MAXSTARS[eR]) input.value = MAXSTARS[eR];
+  else input.value = num;
+}
+
+function updateEndStars() {
+  checkEndStarsText();
+}
+
+function calculate() {
+  checkEndStarsText();
+  const sR = parseInt(document.getElementById('startRank').value);
+  const sSub = SUBCOUNT[sR] > 0 ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
+  const sStars = parseInt(document.getElementById('startStars').value || MINSTARS[sR]);
+  const eR = parseInt(document.getElementById('endRank').value);
+  const eSub = SUBCOUNT[eR] > 0 ? parseInt(document.getElementById('endSub').value || 1) : 0;
+  const eStars = parseInt(document.getElementById('endStars').value || 0);
+  const coop = document.getElementById('coop').checked;
+  let total = 0;
+  let html = "<table><tr><th></th><th></th><th></th><th></th><th></th></tr>";
+  for (let r = sR; r <= eR; r++) {
+    let stars = 0;
+    let subDisplay = '-';
+    if (SUBCOUNT[r] > 0) {
+      const startSub = r === sR ? sSub : SUBCOUNT[r];
+      const endSub = r === eR ? eSub : 1;
+      const startStars = r === sR ? sStars : 0;
+      const endStars = r === eR ? eStars : STARS_PER_SUB;
+      stars = (startSub - endSub) * STARS_PER_SUB - startStars + endStars;
+      subDisplay = `${startSub} → ${endSub}`;
     } else {
-      sSub.style.display = 'none';
-      document.getElementById('startSubLabel').style.display = 'none';
+      const startStars = r === sR ? sStars : MINSTARS[r];
+      const endStars = r === eR ? eStars : MAXSTARS[r];
+      stars = endStars - startStars;
     }
-    sStars.value = "";
-    sStars.placeholder = `${MINSTARS[sR]} - ${MAXSTARS[sR]}`;
-    updateEndRankOptions();
-  }
-
-  function checkStartStarsText() {
-    const sR = parseInt(document.getElementById('startRank').value);
-    const sStars = document.getElementById('startStars');
-    const value = sStars.value.trim();
-    if (value !== "") {
-      const numValue = parseInt(value);
-      if (isNaN(numValue)) {
-        sStars.value = MINSTARS[sR];
-      } else if (numValue < MINSTARS[sR]) {
-        sStars.value = MINSTARS[sR];
-      } else if (numValue > MAXSTARS[sR]) {
-        sStars.value = MAXSTARS[sR];
-      } else {
-        sStars.value = numValue;
-      }
-    } else {
-      sStars.value = MINSTARS[sR];
+    // победа для перехода из Легенды в Мифический
+    if (r < eR && SUBCOUNT[r] > 0 && SUBCOUNT[r + 1] === 0) {
+      stars += STARS_TO_PROMOTE;
     }
-    updateEndRankOptions();
+    if (stars <= 0) continue;
+    const price = PRICES[r] + (coop ? 5 : 0);
+    const subtotal = stars * price;
+    total += subtotal;
+    let cls = "middle";
+    if (r === sR) cls = "start";
+    if (r === eR) cls = "end";
+    html += `<tr class="${cls}"><td>${RANKS[r]}</td><td>${subDisplay}</td><td>${stars}</td><td>${price}₴</td><td>${subtotal}₴</td></tr>`;
   }
+  html += "</table>";
+  html += `<div class="total-row">Общая стоимость: ${total}₴</div>`;
+  document.getElementById('result').innerHTML = html;
+}
 
-  function updateEndRankOptions() {
-    const sR = parseInt(document.getElementById('startRank').value);
-    const eR = document.getElementById('endRank');
-    const current = parseInt(eR.value);
-    eR.innerHTML = '';
-    for (let i = sR; i < RANKS.length; i++) {
-      eR.innerHTML += `<option value="${i}">${RANKS[i]}</option>`;
-    }
-    if (current >= sR) eR.value = current; else eR.value = sR;
-    updateEndBlock();
-  }
+function toggleCalculator() {
+  const container = document.getElementById('calculator-container');
+  container.classList.toggle('active');
+  document.body.style.overflow = container.classList.contains('active') ? 'hidden' : 'auto';
+}
 
-  function updateEndBlock() {
-    const sR = parseInt(document.getElementById('startRank').value);
-    const sSub = (SUBCOUNT[sR] > 0) ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
-    const sStars = parseInt(document.getElementById('startStars').value || 0);
-    const eR = parseInt(document.getElementById('endRank').value);
-    const eSubSelect = document.getElementById('endSub');
-    const eSubLabel = document.getElementById('endSubLabel');
-    const eStarsInput = document.getElementById('endStars');
-    if (SUBCOUNT[eR] > 0) {
-      eSubSelect.style.display = 'block';
-      eSubSelect.innerHTML = '';
-      for (let i = SUBCOUNT[eR]; i >= 1; i--) {
-        if (eR === sR && i > sSub) continue;
-        eSubSelect.innerHTML += `<option value="${i}">${i}</option>`;
-      }
-      eSubSelect.value = eSubSelect.options.length > 0 ? eSubSelect.options[0].value : 1;
-      eSubLabel.style.display = 'block';
-    } else {
-      eSubSelect.style.display = 'none';
-      eSubLabel.style.display = 'none';
-    }
-    let minEndStars = MINSTARS[eR];
-    if (eR === sR && parseInt(eSubSelect.value) === sSub) {
-      minEndStars = Math.max(MINSTARS[eR], sStars + 1);
-    }
-    eStarsInput.value = "";
-    eStarsInput.placeholder = `${minEndStars} - ${MAXSTARS[eR]}`;
-  }
+function openModal() {
+  const modal = document.getElementById('orderModal');
+  const modalContent = document.querySelector('.modal-content');
+  const calc = document.getElementById('calculator-container');
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  if (calc.classList.contains('active')) calc.scrollTop = 0;
+  window.scrollTo(0, 0);
+  modalContent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
-  function checkEndStarsText() {
-    const eR = parseInt(document.getElementById('endRank').value);
-    const sR = parseInt(document.getElementById('startRank').value);
-    const sSub = (SUBCOUNT[sR] > 0) ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
-    const sStars = parseInt(document.getElementById('startStars').value || 0);
-    const eSub = (SUBCOUNT[eR] > 0) ? parseInt(document.getElementById('endSub').value || 1) : 0;
-    const eStarsInput = document.getElementById('endStars');
-    const value = eStarsInput.value.trim();
-    let minEndStars = MINSTARS[eR];
-    if (eR === sR && eSub === sSub) {
-      minEndStars = Math.max(MINSTARS[eR], sStars + 1);
-    }
-    if (value !== "") {
-      const numValue = parseInt(value);
-      if (isNaN(numValue)) {
-        eStarsInput.value = minEndStars;
-      } else if (numValue < minEndStars) {
-        eStarsInput.value = minEndStars;
-      } else if (numValue > MAXSTARS[eR]) {
-        eStarsInput.value = MAXSTARS[eR];
-      } else {
-        eStarsInput.value = numValue;
-      }
-    } else {
-      eStarsInput.value = minEndStars;
-    }
-  }
+function closeModal() {
+  document.getElementById('orderModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
 
-  function updateEndStars() {
-    checkEndStarsText();
-  }
+function copyToClipboard(button) {
+  navigator.clipboard.writeText('@KolllaK2').then(() => {
+    button.classList.add('copied');
+    setTimeout(() => button.classList.remove('copied'), 1000);
+  }).catch(err => console.error('Ошибка копирования: ', err));
+}
 
-  function calculate() {
-    const sR = parseInt(document.getElementById('startRank').value);
-    const sSub = (SUBCOUNT[sR] > 0) ? parseInt(document.getElementById('startSub').value || SUBCOUNT[sR]) : 0;
-    const sStars = parseInt(document.getElementById('startStars').value || 0);
-    const eR = parseInt(document.getElementById('endRank').value);
-    const eSub = (SUBCOUNT[eR] > 0) ? parseInt(document.getElementById('endSub').value || 1) : 0;
-    const eStars = parseInt(document.getElementById('endStars').value || 0);
-    const coop = document.getElementById('coop').checked;
-    let total = 0;
-    let html = "<table><tr><th></th><th></th><th></th><th></th><th></th></tr>";
-    for (let r = sR; r <= eR; r++) {
-      let stars = 0;
-      let subDisplay = (SUBCOUNT[r] > 0) ? '-' : '-';
-      if (SUBCOUNT[r] > 0) {
-        let startSub = (r === sR) ? sSub : SUBCOUNT[r];
-        let endSub = (r === eR) ? eSub : 1;
-        let startStars = (r === sR) ? sStars : 0;
-        let endStars = (r === eR) ? eStars : 0;
-        if (r === sR && r === eR) {
-          let numDivToComplete = startSub - endSub;
-          stars = (STARS_PER_SUB - startStars) + (numDivToComplete - 1) * STARS_PER_SUB + endStars;
-          subDisplay = `${startSub} → ${endSub}`;
-        } else if (r === sR) {
-          stars = (STARS_PER_SUB - startStars) + (startSub - 1) * STARS_PER_SUB;
-          subDisplay = `${startSub} → 1`;
-        } else if (r === eR) {
-          stars = (endSub - 1) * STARS_PER_SUB + endStars;
-          subDisplay = `1 → ${endSub}`;
-        } else {
-          stars = SUBCOUNT[r] * STARS_PER_SUB;
-          subDisplay = `${SUBCOUNT[r]} → 1`;
-        }
-      } else {
-        let startStars = (r === sR) ? sStars : MINSTARS[r];
-        let endStars = (r === eR) ? eStars : MAXSTARS[r];
-        stars = endStars - startStars;
-      }
-      if (stars <= 0) continue;
-      let price = PRICES[r] + (coop ? 5 : 0);
-      let subtotal = stars * price;
-      total += subtotal;
-      let cls = "middle";
-      if (r === sR) cls = "start";
-      if (r === eR) cls = "end";
-      html += `<tr class="${cls}"><td>${RANKS[r]}</td><td>${subDisplay}</td><td>${stars}</td><td>${price}₴</td><td>${subtotal}₴</td></tr>`;
-    }
-    html += "</table>";
-    html += `<div class="total-row">Общая стоимость: ${total}₴</div>`;
-    document.getElementById('result').innerHTML = html;
-  }
+function closeModalOnClickOutside(event) {
+  if (event.target === document.getElementById('orderModal')) closeModal();
+}
 
-  function toggleCalculator() {
-    const container = document.getElementById('calculator-container');
-    container.classList.toggle('active');
-    if (container.classList.contains('active')) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
-  }
-
-  function openModal() {
-    const modal = document.getElementById('orderModal');
-    const modalContent = document.querySelector('.modal-content');
-    const calculatorContainer = document.getElementById('calculator-container');
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-    if (calculatorContainer.classList.contains('active')) {
-      calculatorContainer.scrollTop = 0;
-    }
-    window.scrollTo(0, 0);
-    modalContent.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  function closeModal() {
-    const modal = document.getElementById('orderModal');
-    modal.style.display = 'none';
-    document.body.style.overflow = 'auto';
-  }
-
-  function copyToClipboard(button) {
-    navigator.clipboard.writeText('@KolllaK2').then(() => {
-      button.classList.add('copied');
-      setTimeout(() => button.classList.remove('copied'), 1000);
-    }).catch(err => {
-      console.error('Ошибка копирования: ', err);
-    });
-  }
-
-  function closeModalOnClickOutside(event) {
-    const modal = document.getElementById('orderModal');
-    if (event.target === modal) {
-      closeModal();
-    }
-  }
-
-  document.addEventListener('click', closeModalOnClickOutside);
-
-  window.onload = init;
+document.addEventListener('click', closeModalOnClickOutside);
+window.onload = init;
 </script>
 </body>
 </html>
