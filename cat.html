@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Moon Cat Live</title>
+<style>
+body{margin:0;width:360px;text-align:center;background:transparent;overflow:hidden;font:800 24px Nunito,"Segoe UI",sans-serif}
+.moon{display:block;width:190px;margin:0 auto 12px;overflow:visible;filter:drop-shadow(0 0 22px #ffd97a77)}
+.ear{transform-origin:122px 70px;animation:twitch 4s infinite}
+@keyframes twitch{0%,80%,88%,100%{transform:none}84%,92%{transform:rotate(14deg)}}
+.eyes{transform-origin:100px 89px;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.tail{transform-origin:128px 176px;animation:wag 3s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(12deg)}}
+.moon{margin:20px auto 16px}
+#say{display:inline-block;max-width:320px;padding:12px 20px;border-radius:24px;background:#ffd97a;color:#19143d;animation:pop .5s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.jump{animation:jump .6s}
+@keyframes jump{40%{transform:translateY(-30px) scale(1.08)}}
+.food{position:fixed;top:-50px;font-size:38px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(260px) rotate(200deg);opacity:0}}
+.sleep .eyes{animation:none;transform:scaleY(.1)}
+.sleep .moon{filter:brightness(.55)}
+#glasses,#crown{display:none}
+.lv3 #glasses,.lv5 #crown{display:inline}
+#zz{position:fixed;top:20px;right:40px;display:none}
+.sleep #zz{display:block}
+#top{margin-top:10px;color:#fff;font-size:18px;text-shadow:0 0 4px #000,0 0 4px #000;white-space:pre-line}
+</style></head><body>
+<svg class="moon" viewBox="0 0 200 220" role="img" aria-label="Кот на фоне луны">
+    <circle cx="100" cy="100" r="88" fill="#ffe08a"/>
+    <g fill="#eec463"><circle cx="50" cy="75" r="14"/><circle cx="152" cy="62" r="9"/><circle cx="158" cy="125" r="17"/><circle cx="55" cy="140" r="8"/></g>
+    <g fill="#120d2e">
+      <path class="tail" d="M128 176C172 182 178 140 160 128" fill="none" stroke="#120d2e" stroke-width="12" stroke-linecap="round"/>
+      <path d="M66 182C62 140 80 112 100 112S138 140 134 182Z"/>
+      <path d="M66 86 62 40 96 66Z"/>
+      <path class="ear" d="M134 86 138 40 104 66Z"/>
+      <ellipse cx="100" cy="92" rx="40" ry="32"/>
+      <ellipse cx="84" cy="181" rx="14" ry="9"/><ellipse cx="116" cy="181" rx="14" ry="9"/>
+    </g>
+    <path d="M68 52 70 76 84 66Z" fill="#ff7fb0"/>
+    <path class="ear" d="M132 52 130 76 116 66Z" fill="#ff7fb0"/>
+    <g class="eyes">
+      <path d="M74 89Q84 78 94 89Q84 96 74 89ZM106 89Q116 78 126 89Q116 96 106 89Z" fill="#c8ff5a"/>
+      <path d="M84 83v11M116 83v11" stroke="#120d2e" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M96 100h8l-4 4Z" fill="#ff7fb0"/>
+    <path d="M100 104q-3 7-10 4M100 104q3 7 10 4" fill="none" stroke="#ff7fb0" stroke-width="1.5"/>
+    <path d="M80 101 40 94M80 106 42 111M120 101 160 94M120 106 158 111" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+  <g id="glasses" fill="none" stroke="#ff5fa2" stroke-width="4"><circle cx="84" cy="89" r="13"/><circle cx="116" cy="89" r="13"/><path d="M97 89h6"/></g>
+    <path id="crown" d="M80 62 76 30 90 46 100 24 110 46 124 30 120 62Z" fill="#ffb02e" stroke="#fff" stroke-width="2"/>
+  </svg>
+<div id="say"></div>
+<div id="top"></div>
+<div id="zz">💤</div>
+<script>
+const $=q=>document.querySelector(q);
+const cat=$(".moon"), say=$("#say");
+let likes=0, busyUntil=0, timer;
+const meows=["Мяу, {n}!","Мрррр, {n} 😻","{n}, погладь меня","Кто звал кота? А, это {n}","{n}, где моя еда? 🥞","Мяу-мяу, рад тебя видеть, {n}","{n}, ты мой любимый человек. Сегодня","Я не сплю, {n}, я думаю","{n}, почеши за ушком 👂","Фрррр! {n}, напугал","{n}, поставь лайк, и я мурлыкну","Кот на связи, {n} 📡","{n}, а рыбка есть? 🐟","Мяу! Это значит привет, {n}","{n}, садись, смотрим катку","Лапу дать не могу, {n}, занят","{n}, ты тоже из котов?","Хвост виляет, значит рад, {n}","{n}, за победу мяукнем вместе 🏆","Мур. Просто мур, {n}","{n}, не отвлекай, я на луне 🌙","Кис-кис тебе в ответ, {n}","{n}, блинчик будешь? Не дам","Мяу в квадрате, {n}!","{n}, кот всё видит 👀"];
+let bag=[], hint=false;
+function meow(n){
+  if(!bag.length) bag=[...meows].sort(()=>Math.random()-.5); // без повторов по кругу
+  return bag.pop().replace("{n}",n);
+}
+const idle=()=>say.textContent=hint?"Напиши «Кот» или «Мяу» 💬":`Покорми котика лайками: ${likes%500}/500`;
+setInterval(()=>{ if(Date.now()>=busyUntil&&!document.body.classList.contains("sleep")){hint=!hint; idle();} },7000);
+let audio, lastActive=Date.now(), xp=0, level=1;
+const fed={};
+function sound(times=1){
+  audio=audio||new AudioContext(); audio.resume();
+  for(let i=0;i<times;i++){
+    const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.5;
+    o.type="triangle";
+    o.frequency.setValueAtTime(550,t); o.frequency.linearRampToValueAtTime(900,t+.12); o.frequency.linearRampToValueAtTime(450,t+.4);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.05); g.gain.linearRampToValueAtTime(0,t+.4);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.45);
+  }
+}
+function wake(){ lastActive=Date.now(); document.body.classList.remove("sleep"); }
+setInterval(()=>{ // минута тишины и кот засыпает
+  if(Date.now()-lastActive>60000){ document.body.classList.add("sleep"); say.textContent="Хррр... разбуди меня лайком"; }
+},5000);
+function grow(n){
+  xp+=n;
+  const next=1+Math.floor(xp/1000); // новый уровень каждые 1000 очков
+  if(next>level){
+    level=next;
+    document.body.classList.toggle("lv3",level>=3);
+    document.body.classList.toggle("lv5",level>=5);
+    react(`Новый уровень: ${level}! 🎉`,20,true); sound(3);
+  }
+}
+function feed(name,coins){
+  fed[name]=(fed[name]||0)+coins;
+  $("#top").textContent="Кормильцы котика\n"+Object.entries(fed).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([n,c],i)=>`${["🥇","🥈","🥉"][i]} ${n}: ${c}`).join("\n");
+}
+function react(text,foods=0,important=false){
+  if(!important&&Date.now()<busyUntil) return;
+  busyUntil=Date.now()+(important?4000:2500);
+  say.textContent=text;
+  cat.classList.remove("jump"); cat.getBoundingClientRect(); cat.classList.add("jump");
+  for(let i=0;i<Math.min(foods,30);i++){
+    const f=document.createElement("div");
+    f.className="food"; f.textContent="🥞";
+    f.style.left=Math.random()*320+"px"; f.style.animationDelay=i*.1+"s";
+    document.body.append(f); setTimeout(()=>f.remove(),1600+i*100);
+  }
+  clearTimeout(timer); timer=setTimeout(idle,4000);
+}
+function handle({event,data}){
+  const name=data?.nickname||"Кто-то";
+  if(["like","gift","follow","share","chat"].includes(event)) wake();
+  if(event==="like"){
+    const before=Math.floor(likes/500);
+    likes+=data.likeCount||1;
+    grow(data.likeCount||1);
+    if(Math.floor(likes/500)>before) react("Котик наелся! Мяу! 😻",15,true);
+    else if(Date.now()>=busyUntil) idle();
+  }
+  if(event==="gift"){
+    if(data.giftType===1&&!data.repeatEnd) return; // ждём конец серии
+    const count=data.repeatCount||1, coins=(data.diamondCount||1)*count;
+    feed(name,coins);
+    if(coins>=100){ react(`ВАУ! ${name}, ${data.giftName}!!! 🤩`,30,true); sound(3); }
+    else if(coins>=10){ react(`${name}, ${data.giftName}! Обожаю 😻`,12,true); sound(2); }
+    else { react(`${name}, спасибо за ${data.giftName}!`,count,true); sound(); }
+    grow(coins*20);
+  }
+  if(event==="follow") react(`${name}, добро пожаловать! 🐾`,3,true);
+  if(event==="share") react(`${name} позвал друзей, мяу! 📣`,5,true);
+  if(event==="chat"&&/мяу|кот|meow/i.test(data.comment||"")) { react(meow(name)); sound(); };
+}
+function connect(){
+  const ws=new WebSocket("ws://127.0.0.1:21213/");
+  ws.onmessage=e=>handle(JSON.parse(e.data));
+  ws.onclose=()=>setTimeout(connect,3000);
+}
+idle(); connect();
+// тестовый режим: добавь ?test в конец ссылки
+if(location.search.includes("test")){
+  const demo=[["like",{likeCount:1000}],["gift",{nickname:"Тест",giftName:"Rose",repeatCount:8}],["follow",{nickname:"Тест"}],["chat",{nickname:"Тест",comment:"мяу"}]];
+  let n=0;
+  const link=new WebSocket("ws://127.0.0.1:21213/");
+  link.onopen=()=>react("✅ TikFinity подключён",0,true);
+  link.onerror=()=>react("❌ Нет связи с TikFinity",0,true);
+  setTimeout(()=>setInterval(()=>{const [event,data]=demo[n++%4]; handle({event,data});},5000),3000);
+}
+// проверка без эфира: клавиши 1-4
+onkeydown=e=>{
+  const t={1:["like",{likeCount:500}],2:["gift",{nickname:"Тест",giftName:"Rose",repeatCount:8}],3:["follow",{nickname:"Тест"}],4:["chat",{nickname:"Тест",comment:"мяу"}]}[e.key];
+  if(t) handle({event:t[0],data:t[1]});
+};
+</script>
+</body></html>
