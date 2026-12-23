@@ -459,7 +459,7 @@ function play(type){
   if(current?.kind==="sleep") finish();
   wakeUp();
   const G={
-    boss:{icon:"🤖",cls:"boss",sec:60,need:pet.hp,title:"Злой пылесос! Лайкай и пиши «бей»"},
+    boss:{icon:"🤖",cls:"boss",sec:90,need:pet.hp,title:"Злой пылесос! Лайкай и пиши «кусь» или 1"},
     fish:{icon:"🐠",cls:"swim",sec:30,need:1,title:"Золотая рыбка! Пиши «лови»"},
     fly:{icon:"🦋",cls:"flit",sec:40,need:100,title:"Охота на бабочку! Тапайте экран"},
     meteor:{icon:"☄️",cls:"flit",sec:25,need:0,title:"Звездопад! Пиши «желание»"}
@@ -515,7 +515,7 @@ handle=msg=>{
   if(event==="gift"&&game?.type==="boss") hit((data.diamondCount||1)*(data.repeatCount||1)*20+50,name,true);
   if(event==="chat"&&game){
     const c=data.comment||"";
-    if(game.type==="boss"&&word(c,"бей|бить")){
+    if(game.type==="boss"&&(word(c,"кусь|кус|бей|бить")||/^\s*(1+|\++)\s*$/.test(c))){
       if(Date.now()-(game.cd[name]||0)>1000){ game.cd[name]=Date.now(); wake(); hit(10,name); }
       return;
     }
@@ -632,7 +632,7 @@ play=type=>{
   if(type==="fish") $("#foe").innerHTML=goldfish;
   if(type==="fly") $("#foe").innerHTML=butterfly;
   if(type==="boss"){
-    spawn("",{},3000).id="warn"; $("#warn").textContent="⚠️ БОСС! БЕЙ! ⚠️";
+    spawn("",{},3000).id="warn"; $("#warn").textContent="⚠️ БОСС! КУСЬ! ⚠️";
     for(let i=0;i<3;i++){ tone(400,900,.45,"sawtooth",i*.9); tone(900,400,.45,"sawtooth",i*.9+.45); }
   }
 };
@@ -860,5 +860,17 @@ setInterval(()=>{
   else if(!sleeping()) alarm=0;
   say.style.display=deep||game&&(!current||current.pri<2)?"none":"";
 },100);
+</script>
+<script>
+// спящего кота будят только 200 лайков или подарок; события ждут
+const deepSleep=()=>sleeping()&&!current&&!game;
+const prevPlay3=play;
+play=type=>{ if(deepSleep()) return; prevPlay3(type); };
+const prevSay3=say_;
+say_=(text,o={})=>{ if(deepSleep()&&o.kind!=="woke"&&!o.kind?.startsWith("gift:")) return; prevSay3(text,o); };
+setInterval(()=>{
+  if(game) lastActive=Date.now();                    // во время игры не засыпает
+  if(deepSleep()) nextGame=Math.max(nextGame,Date.now()+30000); // после пробуждения пауза 30 с
+},500);
 </script>
 </body></html>
