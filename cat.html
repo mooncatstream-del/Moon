@@ -393,4 +393,212 @@ onkeydown=e=>{
   if(t) handle({event:t[0],data:t[1]});
 };
 </script>
+<style>
+#game{display:none;width:300px;margin:0 auto 8px;padding:8px;border-radius:16px;background:#19143de6;color:#fff;font-size:18px}
+#bar{height:12px;margin-top:6px;border-radius:6px;background:#555;overflow:hidden}
+#bar i{display:block;height:100%;background:#ff5fa2;transition:width .3s}
+#stats{position:fixed;top:46px;left:8px;padding:4px 8px;border-radius:12px;background:#19143de6;color:#fff;font-size:15px;line-height:1.5;white-space:pre;text-align:left}
+#king{display:none;position:fixed;top:4px;left:90px;width:180px;color:#ffd97a;font-size:18px;text-shadow:0 0 4px #000,0 0 4px #000;white-space:nowrap;overflow:hidden}
+#foe{position:fixed;font-size:54px;display:none;z-index:2}
+.boss{right:4px;top:100px;animation:hover 1s ease-in-out infinite alternate}
+.swim{top:150px;filter:sepia(1) saturate(6);animation:swim 6s linear infinite alternate}
+.flit{top:60px;animation:swim 5s ease-in-out infinite alternate,hover .4s infinite alternate}
+@keyframes hover{to{transform:translateY(-18px) rotate(8deg)}}
+@keyframes swim{from{left:0}to{left:300px}}
+.attack .arms{display:inline}
+.attack .moon{animation:hit .5s}
+@keyframes hit{40%{transform:translate(35px,-12px) rotate(12deg)}}
+.hide .moon{transform:translateY(40px) scale(.35);opacity:.5}
+.hungry:not(.sleep):not(.petting):not(.eating):not(.dance) .head{transform:rotate(9deg) translateY(9px)}
+</style>
+<div id="stats"></div><div id="king"></div><div id="foe"></div>
+<script>
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const pet=load("cat_pet",{food:80,mood:80,cups:0,hp:500}), people=load("cat_people",{});
+$("#say").insertAdjacentHTML("beforebegin",'<div id="game"><div id="gtxt"></div><div id="bar"><i></i></div></div>');
+const clamp=v=>Math.max(0,Math.min(100,v));
+function care(food,mood){
+  pet.food=clamp(pet.food+food); pet.mood=clamp(pet.mood+mood);
+  body.toggle("hungry",pet.food<30);
+  $("#stats").textContent=`🍗 ${Math.round(pet.food)}%\n😊 ${Math.round(pet.mood)}%\n🏆 ${pet.cups}`;
+  save("cat_pet",pet);
+}
+setInterval(()=>care(-3,-2),30000);
+setInterval(()=>{ if(pet.food<30&&!current&&!game&&!sleeping()) say_("Я голодный 🥺 Напиши «покормить»!",{kind:"hungry",ms:7000}); },40000);
+tips.push(()=>pet.food<30?"Животик урчит... покорми меня 🥺":"Следи за моей сытостью 🍗");
+const feedAct=actions.find(a=>a.kind==="feed"), petAct=actions.find(a=>a.kind==="pet");
+const eat=feedAct.start, stroke=petAct.start;
+feedAct.start=()=>{eat(); care(35,10);};
+petAct.start=()=>{stroke(); care(0,20);};
+
+// танец на каждом 5-м уровне
+const oldGrow=grow;
+grow=n=>{ const was=level; oldGrow(n); if(Math.floor(level/5)>Math.floor(was/5)) dance(); };
+
+// топ-1 кормилец
+let king="";
+const oldFeed=feed;
+feed=(name,coins)=>{
+  oldFeed(name,coins); care(coins*5,coins*3);
+  const top=Object.entries(fed).sort((a,b)=>b[1]-a[1])[0][0];
+  if(top===king) return;
+  king=top;
+  $("#king").textContent="👑 "+king; $("#king").style.display="block";
+  say_(`Новый главный кормилец: ${top}! 👑`,{pri:2,kind:"king",
+    start(){ $("#hat").textContent="👑"; $("#hat").setAttribute("x",100); $("#hat").setAttribute("y",58); $("#hat").setAttribute("font-size",50); rain(20); fly(["👑","✨"],250,3500); },
+    end(){ dress(level); }});
+};
+
+// постоянные зрители
+const seen=new Set();
+function remember(id,name){
+  if(seen.has(id)) return;
+  seen.add(id);
+  const p=people[id]||{days:0,last:""}, today=new Date().toDateString();
+  if(p.last!==today){
+    p.days++; p.last=today;
+    if(p.days>1) say_(`${name}, я тебя помню! Ты тут ${p.days}-й день 🥰`,{pri:1});
+  }
+  people[id]=p; save("cat_people",people);
+}
+
+// игры: одна за раз
+let game=null, lastSeen=0, turn=0;
+function play(type){
+  if(game) return;
+  if(current?.kind==="sleep") finish();
+  wakeUp();
+  const G={
+    boss:{icon:"🤖",cls:"boss",sec:60,need:pet.hp,title:"Злой пылесос! Лайкай и пиши «бей»"},
+    fish:{icon:"🐠",cls:"swim",sec:30,need:1,title:"Золотая рыбка! Пиши «лови»"},
+    fly:{icon:"🦋",cls:"flit",sec:40,need:100,title:"Охота на бабочку! Тапайте экран"},
+    meteor:{icon:"☄️",cls:"flit",sec:25,need:0,title:"Звездопад! Пиши «желание»"}
+  }[type];
+  game={type,...G,done:0,left:G.sec,cd:{}};
+  $("#foe").textContent=G.icon; $("#foe").className=G.cls; $("#foe").style.display="block";
+  $("#game").style.display="block"; sound(2); draw();
+  game.timer=setInterval(()=>{
+    if(type==="meteor") fly(["☄️","🌠","✨"],200,1000);
+    if(--game.left<=0) over(type==="meteor"); else draw();
+  },1000);
+}
+function draw(){
+  $("#gtxt").textContent=`${game.title} · ${game.left}с`;
+  $("#bar").style.display=game.need?"block":"none";
+  const part=game.done/game.need;
+  $("#bar i").style.width=100*(game.type==="boss"?1-part:part)+"%";
+}
+function hit(n,who,crit){
+  game.done+=n;
+  body.add("attack"); setTimeout(()=>body.remove("attack"),500);
+  if(crit) say_(`КРИТ от ${who}! 💥`,{pri:1,kind:"crit",ms:2000});
+  if(game.done>=game.need) over(true,who); else draw();
+}
+function over(win,who){
+  const t=game.type; clearInterval(game.timer); game=null;
+  $("#game").style.display=$("#foe").style.display="none";
+  let text;
+  if(t==="boss"){
+    pet.hp=Math.round(Math.max(100,Math.min(20000,pet.hp*(win?1.4:.6))));
+    if(win){ pet.cups++; text="Пылесос повержен! Трофей наш! 🏆"; }
+    else { text="Ой-ой, прячусь! 🙀"; body.add("hide"); setTimeout(()=>body.remove("hide"),6000); }
+  } else if(t==="fish") text=win?`${who} поймал золотую рыбку! 🐠`:"Рыбка уплыла... 🫧";
+  else if(t==="fly") text=win?"Бабочка поймана! Вы лучшие 🦋":"Бабочка улетела 🥲";
+  else text="Загаданные желания сбудутся 🌠";
+  if(win){ rain(25); fly(["🎆","🎇","✨"],200,3000); sound(3); }
+  care(win&&t==="fish"?40:0,win?20:-15);
+  say_(text,{pri:2,kind:"result"});
+}
+
+const oldHandle=handle;
+handle=msg=>{
+  const {event,data}=msg, name=[...(data?.nickname||"Кто-то")].slice(0,20).join("");
+  if(event==="gift"&&data.giftType===1&&!data.repeatEnd) return;
+  if(["like","gift","follow","share","chat"].includes(event)){
+    lastSeen=Date.now();
+    if(data?.nickname) remember(data.uniqueId||name,name);
+  }
+  if(event==="like"){
+    const n=data.likeCount||1; care(0,n/50);
+    if(game?.type==="boss"||game?.type==="fly") hit(n,name);
+  }
+  if(event==="gift"&&game?.type==="boss") hit((data.diamondCount||1)*(data.repeatCount||1)*20+50,name,true);
+  if(event==="chat"&&game){
+    const c=data.comment||"";
+    if(game.type==="boss"&&word(c,"бей|бить")){
+      if(Date.now()-(game.cd[name]||0)>1000){ game.cd[name]=Date.now(); wake(); hit(10,name); }
+      return;
+    }
+    if(game.type==="fish"&&word(c,"лови|ловить")) return hit(1,name);
+    if(game.type==="meteor"&&word(c,"желание")) return say_(`${name}, желание принято 🌠`,{kind:"wish",ms:2500});
+  }
+  oldHandle(msg);
+};
+// раз в 3 минуты, только если зрители активны: босс через раз
+setInterval(()=>{
+  if(Date.now()-lastSeen>120000||current) return;
+  play(turn%2?["fish","fly","meteor"][(turn>>1)%3]:"boss"); turn++;
+},180000);
+// тест: Q босс, W рыбка, E бабочка, R звездопад, T голод, Y «бей»/«лови»
+addEventListener("keydown",e=>{
+  const g={KeyQ:"boss",KeyW:"fish",KeyE:"fly",KeyR:"meteor"}[e.code];
+  if(g) play(g);
+  if(e.code==="KeyT") care(-60,-30);
+  if(e.code==="KeyY") handle({event:"chat",data:{nickname:"Тест",comment:game?.type==="fish"?"лови":"бей"}});
+});
+// ещё команды
+document.head.insertAdjacentHTML("beforeend",`<style>.paw .arms{display:inline}.paw .arm.l{display:none}.roll .moon{animation:roll 1.2s ease-in-out 2}@keyframes roll{to{transform:rotate(360deg)}}.play .moon{animation:hit .6s 6}</style>`);
+const act=(words,kind,ms,text,cls,extra)=>actions.push({words,kind,ms,text,
+  start(){ if(cls) body.add(...cls); extra?.(); }, end(){ if(cls) body.remove(...cls); }});
+act("лапа|лапу|привет","paw",4000,"Держи лапу, {n}! 🐾",["paw","happy"],()=>sound());
+act("кувырок|крутись|кувыркайся","roll",3000,"Смотри, {n}, как умею! 🤸",["roll"]);
+act("играть|играй|поиграем|мяч","play",5000,"Клубочек! Спасибо, {n} 🧶",["play"],()=>{ fly(["🧶"],400,4000); care(-3,15); });
+act("люблю|сердце|обнять|обнимаю","love",5000,"И я тебя люблю, {n} 💖",["happy"],()=>{ fly(["💖","💕","😻"],200,4000); purr(4); care(0,8); });
+act("статус|как дела","status",5000,"{n}, докладываю!",null,
+  ()=>later(1200,()=>say.textContent=`Сытость ${Math.round(pet.food)}%, настроение ${Math.round(pet.mood)}%, трофеев ${pet.cups} 🏆`));
+tips.push(()=>"Команды: лапу, кувырок, играть, люблю, статус 🐾");
+care(0,0);
+</script>
+<style>
+.roll .moon{animation:roll 1.4s ease-in-out 2}
+@keyframes roll{0%{transform:none}15%{transform:scale(1.15,.8)}50%{transform:translateY(-70px) rotate(200deg)}78%{transform:translateY(0) rotate(360deg)}86%{transform:rotate(360deg) scale(1.2,.75)}94%{transform:rotate(360deg) scale(.95,1.08)}100%{transform:rotate(360deg)}}
+.play .moon{animation:none}
+.play .arms{display:inline}.play .arm.l{display:none}
+.yarn{position:fixed;top:170px;left:0;width:54px;z-index:3;animation:yarn 2.4s linear 2 both}
+@keyframes yarn{0%{transform:translateX(360px) rotate(0)}45%{transform:translateX(225px) rotate(-360deg)}55%{transform:translate(235px,-20px) rotate(-300deg)}75%{transform:translate(300px,-110px) rotate(200deg)}100%{transform:translate(390px,0) rotate(600deg)}}
+#foe svg{width:90px;display:block}
+#foe.ouch svg{animation:ouch .4s}
+@keyframes ouch{25%{transform:translateX(-10px) rotate(-12deg);filter:brightness(2)}60%{transform:translateX(9px) rotate(10deg)}}
+.dmg{position:fixed;z-index:4;color:#ff5f5f;font-size:30px;text-shadow:0 0 4px #000,0 0 4px #000;animation:fly 1s ease-out forwards}
+#help{width:300px;margin:8px auto 0;padding:8px 10px;border-radius:16px;background:#19143de6;border:3px solid #ffd97a;color:#fff;font-size:22px;animation:pop .5s}
+</style>
+<script>
+const vac='<svg viewBox="0 0 100 100"><path d="M62 45Q90 5 72 8T40 30" fill="none" stroke="#999" stroke-width="8"/><path d="M40 30 8 62l18 12Z" fill="#666"/><rect x="34" y="40" width="58" height="44" rx="20" fill="#e5484d"/><circle cx="48" cy="86" r="10" fill="#222"/><circle cx="80" cy="86" r="10" fill="#222"/><circle cx="52" cy="60" r="7" fill="#fff"/><circle cx="74" cy="60" r="7" fill="#fff"/><circle cx="52" cy="61" r="3"/><circle cx="74" cy="61" r="3"/><path d="M43 47l16 7M83 47l-16 7M53 76q10-8 20 0" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/></svg>';
+const oldPlay=play, oldHit=hit;
+play=type=>{ if(game) return; oldPlay(type); if(type==="boss") $("#foe").innerHTML=vac; };
+hit=(n,who,crit)=>{
+  if(game.type==="boss"){
+    const f=$("#foe"); f.classList.remove("ouch"); f.offsetWidth; f.classList.add("ouch");
+    const d=document.createElement("div"); d.className="dmg"; d.textContent="-"+n+(crit?" 💥":"");
+    d.style.left=230+Math.random()*60+"px"; d.style.top="130px";
+    document.body.append(d); setTimeout(()=>d.remove(),1000);
+  }
+  oldHit(n,who,crit);
+};
+const playAct=actions.find(a=>a.kind==="play");
+playAct.start=()=>{
+  body.add("play","happy"); care(-3,15);
+  const y=document.createElement("div"); y.className="yarn";
+  y.innerHTML='<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="#ff5fa2"/><path d="M5 18Q25 8 46 28M4 30Q24 22 40 43M16 4Q42 18 30 47" fill="none" stroke="#ffc2da" stroke-width="3"/></svg>';
+  document.body.append(y); later(4800,()=>y.remove());
+  for(const t of [1100,3500]) later(t,()=>{ body.add("attack"); sound(); later(500,()=>body.remove("attack")); });
+};
+playAct.end=()=>{ body.remove("play","happy","attack"); document.querySelector(".yarn")?.remove(); };
+$("#say").insertAdjacentHTML("afterend",'<div id="help"></div>');
+const cmds=["Напиши «гладить» 🖐️","Напиши «покормить» 🐟","Напиши «лапу» 🐾","Напиши «кувырок» 🤸","Напиши «играть» 🧶","Напиши «люблю» 💖","Напиши «статус» 📊","Напиши «спать» 😴"];
+let c=0;
+const nextHelp=()=>{ const h=$("#help"); h.textContent=cmds[c++%cmds.length]; h.style.animation="none"; h.offsetWidth; h.style.animation=""; };
+nextHelp(); setInterval(nextHelp,5000);
+</script>
 </body></html>
