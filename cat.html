@@ -70,7 +70,7 @@ function sound(times=1){
     const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.5;
     o.type="triangle";
     o.frequency.setValueAtTime(550,t); o.frequency.linearRampToValueAtTime(900,t+.12); o.frequency.linearRampToValueAtTime(450,t+.4);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.05); g.gain.linearRampToValueAtTime(0,t+.4);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.08,t+.05); g.gain.linearRampToValueAtTime(0,t+.4);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.45);
   }
 }
