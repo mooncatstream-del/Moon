@@ -23,6 +23,10 @@ body{margin:0;width:360px;text-align:center;background:transparent;overflow:hidd
 #zz{position:fixed;top:20px;right:40px;display:none}
 .sleep #zz{display:block}
 #top{margin-top:10px;color:#fff;font-size:18px;text-shadow:0 0 4px #000,0 0 4px #000;white-space:pre-line}
+#top{display:none;width:320px;margin:10px auto 0;padding:10px 14px;border-radius:18px;background:#19143de6;border:3px solid #ff5fa2;color:#fff;font-size:22px;line-height:1.5;text-shadow:none;white-space:pre-line}
+#lvl{position:fixed;top:8px;left:8px;padding:4px 12px;border-radius:14px;background:#19143de6;color:#fff;font-size:20px}
+.dance .moon{animation:dance .7s infinite}
+@keyframes dance{25%{transform:rotate(-14deg) translateY(-14px)}75%{transform:rotate(14deg) translateY(-14px)}}
 </style></head><body>
 <svg class="moon" viewBox="0 0 200 220" role="img" aria-label="Кот на фоне луны">
     <circle cx="100" cy="100" r="88" fill="#ffe08a"/>
@@ -44,25 +48,79 @@ body{margin:0;width:360px;text-align:center;background:transparent;overflow:hidd
     <path d="M96 100h8l-4 4Z" fill="#ff7fb0"/>
     <path d="M100 104q-3 7-10 4M100 104q3 7 10 4" fill="none" stroke="#ff7fb0" stroke-width="1.5"/>
     <path d="M80 101 40 94M80 106 42 111M120 101 160 94M120 106 158 111" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-  <g id="glasses" fill="none" stroke="#ff5fa2" stroke-width="4"><circle cx="84" cy="89" r="13"/><circle cx="116" cy="89" r="13"/><path d="M97 89h6"/></g>
-    <path id="crown" d="M80 62 76 30 90 46 100 24 110 46 124 30 120 62Z" fill="#ffb02e" stroke="#fff" stroke-width="2"/>
+  <g text-anchor="middle">
+      <text id="hat" x="100" y="58" font-size="50"></text>
+      <text id="face" x="100" y="102" font-size="50"></text>
+      <text id="neck" x="100" y="145" font-size="36"></text>
+      <text id="pet" x="45" y="170" font-size="36"></text>
+    </g>
   </svg>
 <div id="say"></div>
 <div id="top"></div>
+<div id="lvl">Ур. 1</div>
 <div id="zz">💤</div>
 <script>
 const $=q=>document.querySelector(q);
 const cat=$(".moon"), say=$("#say");
 let likes=0, busyUntil=0, timer;
 const meows=["Мяу, {n}!","Мрррр, {n} 😻","{n}, погладь меня","Кто звал кота? А, это {n}","{n}, где моя еда? 🥞","Мяу-мяу, рад тебя видеть, {n}","{n}, ты мой любимый человек. Сегодня","Я не сплю, {n}, я думаю","{n}, почеши за ушком 👂","Фрррр! {n}, напугал","{n}, поставь лайк, и я мурлыкну","Кот на связи, {n} 📡","{n}, а рыбка есть? 🐟","Мяу! Это значит привет, {n}","{n}, садись, смотрим катку","Лапу дать не могу, {n}, занят","{n}, ты тоже из котов?","Хвост виляет, значит рад, {n}","{n}, за победу мяукнем вместе 🏆","Мур. Просто мур, {n}","{n}, не отвлекай, я на луне 🌙","Кис-кис тебе в ответ, {n}","{n}, блинчик будешь? Не дам","Мяу в квадрате, {n}!","{n}, кот всё видит 👀"];
+meows.push("{n}, ты сегодня кушал? 🍲","{n}, какой у тебя ранг?","{n}, кто твой мейн?","{n}, как настроение?","Мрр, {n}, расскажи новости","{n}, ты кот или собака? 🤔","{n}, оставайся, тут уютно","Мяу, {n}! Я скучал","{n}, удачи тебе в катках 🍀","{n}, выпей водички 💧","{n}, с тобой веселее","Ого, {n} пришёл! Прячу блинчики","{n}, угадай, победим или нет?","{n}, ты сегодня классный","Мурк, {n}! Как прошёл день?");
+const questions=["Кто ваш любимый герой? 🤔","Какой у вас ранг сейчас?","Победим эту катку? Пиши + или -","Танк, стрелок или маг?","Откуда вы смотрите? 🌍","Что вы сегодня ели? 🍕","Котики или собаки? 🐱🐶","Какой скин самый красивый?","Сколько лет играете в МЛ?","Какой герой вас бесит? 😾","Играете соло или с друзьями?","Чай или кофе? ☕","Ваш лучший стрик побед?","Кого бы вы забанили первым?","Как мне назвать мою рыбку? 🐟"];
+let asked=[];
+setInterval(()=>{
+  if(Date.now()<busyUntil||document.body.classList.contains("sleep")) return;
+  if(!asked.length) asked=[...questions].sort(()=>Math.random()-.5);
+  react(asked.pop()); busyUntil=Date.now()+10000;
+  clearTimeout(timer); timer=setTimeout(idle,10000);
+},45000);
 let bag=[], hint=false;
 function meow(n){
   if(!bag.length) bag=[...meows].sort(()=>Math.random()-.5); // без повторов по кругу
   return bag.pop().replace("{n}",n);
 }
-const idle=()=>say.textContent=hint?"Напиши «Кот» или «Мяу» 💬":`Покорми котика лайками: ${likes%500}/500`;
-setInterval(()=>{ if(Date.now()>=busyUntil&&!document.body.classList.contains("sleep")){hint=!hint; idle();} },7000);
-let audio, lastActive=Date.now(), xp=0, level=1;
+const tips=[
+  ()=>`До новой шмотки: ${level<50?xp%1000:1000}/1000 ❤️`,
+  ()=>"Тапайте экран, и я сменю образ! 👕",
+  ()=>"Напиши «Кот» или «Мяу» 💬",
+  ()=>"1000 лайков = новый уровень и облик ✨",
+  ()=>"Пиши «гладить», «рыбка» или «спать» 🐾",
+  ()=>"Подарок растит меня быстрее 🎁",
+  ()=>`Танец кота на ${goal} лайках! 💃 Сейчас ${likes}`
+];
+let tip=0, goal=5000;
+const idle=()=>say.textContent=tips[tip%tips.length]();
+setInterval(()=>{ if(Date.now()>=busyUntil&&!document.body.classList.contains("sleep")){tip++; idle();} },7000);
+function dance(){
+  react("Цель взята! Танцуем! 💃🎉",30,true); sound(3);
+  document.body.classList.add("dance");
+  setTimeout(()=>document.body.classList.remove("dance"),8000);
+}
+const word=(text,list)=>new RegExp(`(^|[^а-яёa-z])(${list})($|[^а-яёa-z])`,"i").test(text);
+const answers=[ // [слова, ответ]
+  ["гладить|погладить|глажу","Мурррр, {n}, ещё! 🥰"],
+  ["рыбка|рыбку","Рыбка! {n}, ты лучший 🐟"],
+  ["спать","Хорошо, {n}, вздремну 😴"],
+  ["танк","{n}, танк это надёжно 🛡️"],
+  ["стрелок|адк","{n}, стрелок! Береги спину 🏹"],
+  ["маг|мид","{n}, маг! Жги ✨"],
+  ["лес|лесник|убийца","{n}, лесник, не забудь черепаху 🐢"],
+  ["саппорт|сап|роумер","{n}, саппорт, золотое сердце 💛"],
+  ["чай","{n}, мне чай с молоком ☕"],
+  ["кофе","{n}, после кофе кот не спит ⚡"],
+  ["котики|кошки","{n}, правильный ответ! 😻"],
+  ["собаки|собака","{n}, я это запомню 😾"],
+  ["соло","{n}, соло это для смелых 💪"],
+  ["эпик|легенда|миф|мифик|слава","{n}, достойный ранг! 🏆"]
+];
+function reply(text,name){
+  if(Date.now()<busyUntil) return true;
+  const found=answers.find(a=>word(text,a[0]));
+  if(!found) return false;
+  react(found[1].replace("{n}",name),found[1].includes("🐟")?3:0);
+  if(found[0]==="спать"){ clearTimeout(timer); lastActive=0; document.body.classList.add("sleep"); }
+  return true;
+}
+let lastMeow=0, audio, lastActive=Date.now(), xp=0, level=1;
 const fed={};
 function sound(times=1){
   audio=audio||new AudioContext(); audio.resume();
@@ -78,20 +136,34 @@ function wake(){ lastActive=Date.now(); document.body.classList.remove("sleep");
 setInterval(()=>{ // минута тишины и кот засыпает
   if(Date.now()-lastActive>60000){ document.body.classList.add("sleep"); say.textContent="Хррр... разбуди меня лайком"; }
 },5000);
+const wardrobe={
+  hat:["🎀","🧢","🎩","👒","🎓","⛑️","🪖","👑","🍄","🌸","🍓","🎃"],
+  face:["👓","🕶️","🥽"],
+  neck:["🧣","🏅","📿","👔","🎗️","💎"],
+  pet:["🐟","🐭","🧶","🦋","🐥","🥞","🐙","🦄","🐉","🚀"]
+};
+const slots=["hat","neck","pet","face"];
+const moons=["#ffe08a","#ffb3d1","#a8e6ff","#b8f5b0","#d5b8ff","#ffc08a","#ff9a9a","#8affe0","#e8eefc","#ffd23f"];
+function dress(L){ // каждый уровень меняет одну вещь
+  const worn={};
+  for(let i=2;i<=L;i++){ const k=slots[(i-2)%4]; worn[k]=wardrobe[k][Math.floor((i-2)/4)%wardrobe[k].length]; }
+  for(const k of slots) $("#"+k).textContent=worn[k]||"";
+  $(".moon circle").setAttribute("fill",moons[Math.floor((L-1)/5)]);
+  $("#lvl").textContent="Ур. "+L+(L===50?" МАКС":"");
+}
 function grow(n){
   xp+=n;
-  const next=1+Math.floor(xp/1000); // новый уровень каждые 1000 очков
+  const next=Math.min(50,1+Math.floor(xp/1000)); // новый уровень каждые 200 очков
   if(next>level){
-    level=next;
-    document.body.classList.toggle("lv3",level>=3);
-    document.body.classList.toggle("lv5",level>=5);
-    react(`Новый уровень: ${level}! 🎉`,20,true); sound(3);
+    level=next; dress(level);
+    react(`Уровень ${level}! Зацени обновку 😼`,12,true); sound(2);
   }
 }
 function feed(name,coins){
   fed[name]=(fed[name]||0)+coins;
   $("#top").textContent="Кормильцы котика\n"+Object.entries(fed).sort((a,b)=>b[1]-a[1]).slice(0,3)
-    .map(([n,c],i)=>`${["🥇","🥈","🥉"][i]} ${n}: ${c}`).join("\n");
+    .map(([n,c],i)=>`${["🥇","🥈","🥉"][i]} ${n.slice(0,16)}: ${c} 🪙`).join("\n");
+  $("#top").style.display="block";
 }
 function react(text,foods=0,important=false){
   if(!important&&Date.now()<busyUntil) return;
@@ -110,10 +182,9 @@ function handle({event,data}){
   const name=data?.nickname||"Кто-то";
   if(["like","gift","follow","share","chat"].includes(event)) wake();
   if(event==="like"){
-    const before=Math.floor(likes/500);
     likes+=data.likeCount||1;
     grow(data.likeCount||1);
-    if(Math.floor(likes/500)>before) react("Котик наелся! Мяу! 😻",15,true);
+    if(likes>=goal){ goal=(Math.floor(likes/5000)+1)*5000; dance(); }
     else if(Date.now()>=busyUntil) idle();
   }
   if(event==="gift"){
@@ -127,7 +198,11 @@ function handle({event,data}){
   }
   if(event==="follow") react(`${name}, добро пожаловать! 🐾`,3,true);
   if(event==="share") react(`${name} позвал друзей, мяу! 📣`,5,true);
-  if(event==="chat"&&/мяу|кот|meow/i.test(data.comment||"")) { react(meow(name)); sound(); };
+  if(event==="chat"&&reply(data.comment||"",name)) return;
+  if(event==="chat"&&/(^|[^а-яёa-z])(мя+у|кот(ик)?|meow)($|[^а-яёa-z])/i.test(data.comment||"")&&Date.now()>=busyUntil) {
+    react(meow(name));
+    if(Date.now()-lastMeow>15000){ sound(); lastMeow=Date.now(); }
+  };
 }
 function connect(){
   const ws=new WebSocket("ws://127.0.0.1:21213/");
@@ -147,6 +222,7 @@ if(location.search.includes("test")){
 // проверка без эфира: клавиши 1-4
 onkeydown=e=>{
   const t={1:["like",{likeCount:500}],2:["gift",{nickname:"Тест",giftName:"Rose",repeatCount:8}],3:["follow",{nickname:"Тест"}],4:["chat",{nickname:"Тест",comment:"мяу"}]}[e.key];
+  if(e.key==="5") grow(1000);
   if(t) handle({event:t[0],data:t[1]});
 };
 </script>
