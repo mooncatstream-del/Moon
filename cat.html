@@ -2,104 +2,175 @@
 <html lang="ru"><head><meta charset="utf-8"><title>Moon Cat Live</title>
 <style>
 body{margin:0;width:360px;text-align:center;background:transparent;overflow:hidden;font:800 24px Nunito,"Segoe UI",sans-serif}
-.moon{display:block;width:190px;margin:0 auto 12px;overflow:visible;filter:drop-shadow(0 0 22px #ffd97a77)}
+.moon{display:block;width:190px;margin:20px auto 16px;overflow:visible;filter:drop-shadow(0 0 22px #ffd97a77)}
 .ear{transform-origin:122px 70px;animation:twitch 4s infinite}
 @keyframes twitch{0%,80%,88%,100%{transform:none}84%,92%{transform:rotate(14deg)}}
 .eyes{transform-origin:100px 89px;animation:blink 5s infinite}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .tail{transform-origin:128px 176px;animation:wag 3s ease-in-out infinite}
 @keyframes wag{50%{transform:rotate(12deg)}}
-.moon{margin:20px auto 16px}
-#say{display:inline-block;max-width:320px;padding:12px 20px;border-radius:24px;background:#ffd97a;color:#19143d;animation:pop .5s}
+#say{display:inline-block;overflow-wrap:anywhere;max-width:320px;padding:12px 20px;border-radius:24px;background:#ffd97a;color:#19143d;animation:pop .5s}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .jump{animation:jump .6s}
 @keyframes jump{40%{transform:translateY(-30px) scale(1.08)}}
 .food{position:fixed;top:-50px;font-size:38px;animation:fall 1.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(260px) rotate(200deg);opacity:0}}
-.sleep .eyes{animation:none;transform:scaleY(.1)}
-.sleep .moon{filter:brightness(.55)}
-#glasses,#crown{display:none}
-.lv3 #glasses,.lv5 #crown{display:inline}
-#zz{position:fixed;top:20px;right:40px;display:none}
+.moon circle,.moon g,.moon path{transition:opacity .3s}
+.head{transform-origin:100px 115px;transition:transform .8s}
+.body{transform-origin:100px 186px}
+.fx{display:none}
+.happy .eyes,.sleep .eyes{display:none}
+.happy .joy{display:inline}
+.sleep .closed,.sleep .cap{display:inline}
+.sleep #hat{display:none}
+/* сон */
+.moon{transition:filter 1.5s}
+.sleep .moon{filter:brightness(.65) drop-shadow(0 0 16px #8fa8ff99)}
+.sleep .head{transform:rotate(-11deg) translateY(9px)}
+.sleep .body{animation:breathe 3.2s ease-in-out infinite}
+.sleep .tail{animation-duration:7s}
+@keyframes breathe{50%{transform:scale(1.04,1.07)}}
+#zz{position:fixed;top:25px;right:25px;width:90px;height:110px;display:none;color:#cfe0ff;text-shadow:0 0 5px #000}
 .sleep #zz{display:block}
-#top{margin-top:10px;color:#fff;font-size:18px;text-shadow:0 0 4px #000,0 0 4px #000;white-space:pre-line}
-#top{display:none;width:320px;margin:10px auto 0;padding:10px 14px;border-radius:18px;background:#19143de6;border:3px solid #ff5fa2;color:#fff;font-size:22px;line-height:1.5;text-shadow:none;white-space:pre-line}
+#zz b{position:absolute;left:0;bottom:0;opacity:0;animation:zz 3s linear infinite}
+#zz b:nth-child(2){animation-delay:1s}
+#zz b:nth-child(3){animation-delay:2s}
+@keyframes zz{15%{opacity:1}to{transform:translate(55px,-85px) scale(1.9);opacity:0}}
+/* гладить */
+.hand{transform-box:fill-box;transform-origin:center}
+.petting .hand{display:inline;animation:stroke 1.3s ease-in-out infinite}
+@keyframes stroke{0%,100%{transform:translate(-30px,6px) rotate(-18deg)}50%{transform:translate(30px,0) rotate(14deg)}}
+.petting .head{animation:nuzzle 1.3s ease-in-out infinite}
+@keyframes nuzzle{0%,100%{transform:rotate(-7deg) translateY(3px)}50%{transform:rotate(7deg) translateY(5px)}}
+.petting .body{animation:purr .15s linear infinite}
+@keyframes purr{50%{transform:translateX(1.2px) scale(1.01,.99)}}
+.petting .tail{animation-duration:1.3s}
+.fly{position:fixed;font-size:28px;pointer-events:none;animation:fly 2s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:scale(.3)}20%{opacity:1}to{opacity:0;transform:translateY(-110px) scale(1.3)}}
+/* покормить */
+.eating .dinner{display:inline;animation:serve .7s cubic-bezier(.3,1.5,.6,1)}
+@keyframes serve{from{transform:translateX(130px)}}
+.fish{display:inline-block;transform-box:fill-box;transform-origin:center;animation:fish 5s forwards}
+@keyframes fish{0%,8%{transform:translateY(-190px) rotate(-200deg)}20%{transform:none}35%{transform:none}50%{transform:scale(.8)}65%{transform:scale(.55)}80%{transform:scale(.3)}90%,100%{transform:scale(0)}}
+.eating .head{animation:eat 5s forwards}
+@keyframes eat{0%,22%,92%,100%{transform:none}30%,40%,50%,60%,70%,80%{transform:translateY(32px) rotate(4deg)}35%,45%,55%,65%,75%,85%{transform:translateY(25px) rotate(-4deg)}}
+.full .tongue{display:inline;animation:lick .6s ease-in-out infinite}
+@keyframes lick{50%{transform:translateX(7px)}}
+/* проснулся: потягушки */
+.stretch .body{animation:stretch 1.4s ease-in-out}
+@keyframes stretch{35%{transform:scale(1.12,.86)}70%{transform:scale(.92,1.12)}}
+#top{overflow-wrap:anywhere;display:none;width:320px;margin:10px auto 0;padding:10px 14px;border-radius:18px;background:#19143de6;border:3px solid #ff5fa2;color:#fff;font-size:22px;line-height:1.5;text-shadow:none;white-space:pre-line}
 #lvl{position:fixed;top:8px;left:8px;padding:4px 12px;border-radius:14px;background:#19143de6;color:#fff;font-size:20px}
-.dance .moon{animation:dance .7s infinite}
-@keyframes dance{25%{transform:rotate(-14deg) translateY(-14px)}75%{transform:rotate(14deg) translateY(-14px)}}
+/* танец: 4 секунды качается и прыгает, потом крутится, и по кругу */
+.dance .moon{animation:groove 4s ease-in-out infinite}
+@keyframes groove{0%,25%,50%{transform:none}6%,31%{transform:translate(-22px,-18px) rotate(-12deg)}12%,37%{transform:none}18%,43%{transform:translate(22px,-18px) rotate(12deg)}
+  58%{transform:scale(1.1,.85)}68%{transform:translateY(-35px) scaleX(-1)}78%{transform:translateY(-35px) scaleX(1)}86%{transform:scale(1.12,.86)}93%,100%{transform:none}}
+.dance .head{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:rotate(-12deg)}to{transform:rotate(12deg) translateY(4px)}}
+.dance .tail{animation-duration:.5s}
+.dance .moon>circle:first-child{animation:disco 1.5s linear infinite}
+@keyframes disco{to{filter:hue-rotate(360deg) saturate(1.8)}}
+.dance .arms{display:inline}
+.arm{transform-box:view-box;animation:arm .5s ease-in-out infinite alternate}
+.arm.l{transform-origin:76px 140px}
+.arm.r{transform-origin:124px 140px;animation-delay:-.5s}
+@keyframes arm{from{transform:rotate(-25deg)}to{transform:rotate(30deg)}}
 </style></head><body>
 <svg class="moon" viewBox="0 0 200 220" role="img" aria-label="Кот на фоне луны">
     <circle cx="100" cy="100" r="88" fill="#ffe08a"/>
     <g fill="#eec463"><circle cx="50" cy="75" r="14"/><circle cx="152" cy="62" r="9"/><circle cx="158" cy="125" r="17"/><circle cx="55" cy="140" r="8"/></g>
-    <g fill="#120d2e">
+    <g class="body" fill="#120d2e">
       <path class="tail" d="M128 176C172 182 178 140 160 128" fill="none" stroke="#120d2e" stroke-width="12" stroke-linecap="round"/>
       <path d="M66 182C62 140 80 112 100 112S138 140 134 182Z"/>
-      <path d="M66 86 62 40 96 66Z"/>
-      <path class="ear" d="M134 86 138 40 104 66Z"/>
-      <ellipse cx="100" cy="92" rx="40" ry="32"/>
       <ellipse cx="84" cy="181" rx="14" ry="9"/><ellipse cx="116" cy="181" rx="14" ry="9"/>
     </g>
-    <path d="M68 52 70 76 84 66Z" fill="#ff7fb0"/>
-    <path class="ear" d="M132 52 130 76 116 66Z" fill="#ff7fb0"/>
-    <g class="eyes">
-      <path d="M74 89Q84 78 94 89Q84 96 74 89ZM106 89Q116 78 126 89Q116 96 106 89Z" fill="#c8ff5a"/>
-      <path d="M84 83v11M116 83v11" stroke="#120d2e" stroke-width="3" stroke-linecap="round"/>
+    <g class="fx arms" stroke="#120d2e" stroke-width="13" stroke-linecap="round">
+      <g class="arm l"><path d="M76 140 40 108"/><circle cx="40" cy="108" r="5" fill="#ff7fb0"/></g>
+      <g class="arm r"><path d="M124 140 160 108"/><circle cx="160" cy="108" r="5" fill="#ff7fb0"/></g>
     </g>
-    <path d="M96 100h8l-4 4Z" fill="#ff7fb0"/>
-    <path d="M100 104q-3 7-10 4M100 104q3 7 10 4" fill="none" stroke="#ff7fb0" stroke-width="1.5"/>
-    <path d="M80 101 40 94M80 106 42 111M120 101 160 94M120 106 158 111" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <g class="head">
+      <g fill="#120d2e">
+        <path d="M66 86 62 40 96 66Z"/>
+        <path class="ear" d="M134 86 138 40 104 66Z"/>
+        <ellipse cx="100" cy="92" rx="40" ry="32"/>
+      </g>
+      <path d="M68 52 70 76 84 66Z" fill="#ff7fb0"/>
+      <path class="ear" d="M132 52 130 76 116 66Z" fill="#ff7fb0"/>
+      <g class="eyes">
+        <path d="M74 89Q84 78 94 89Q84 96 74 89ZM106 89Q116 78 126 89Q116 96 106 89Z" fill="#c8ff5a"/>
+        <path d="M84 83v11M116 83v11" stroke="#120d2e" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g fill="none" stroke="#c8ff5a" stroke-width="3.5" stroke-linecap="round">
+        <path class="fx joy" d="M75 91Q84 79 93 91M107 91Q116 79 125 91"/>
+        <path class="fx closed" d="M75 86Q84 96 93 86M107 86Q116 96 125 86"/>
+      </g>
+      <path d="M96 100h8l-4 4Z" fill="#ff7fb0"/>
+      <path class="fx tongue" d="M95 108q1 11 7 9t3-10Z" fill="#ff5f8f"/>
+      <path d="M100 104q-3 7-10 4M100 104q3 7 10 4" fill="none" stroke="#ff7fb0" stroke-width="1.5"/>
+      <path d="M80 101 40 94M80 106 42 111M120 101 160 94M120 106 158 111" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+      <g text-anchor="middle">
+        <text id="hat" x="100" y="58" font-size="50"></text>
+        <text id="face" x="100" y="102" font-size="50"></text>
+      </g>
+      <g class="fx cap">
+        <path d="M68 68Q84 20 122 36Q146 44 160 82Q136 58 126 66Q98 54 68 68Z" fill="#5b6fe0"/>
+        <path d="M68 68Q98 52 128 66" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="161" cy="85" r="9" style="fill:#fff"/>
+      </g>
+    </g>
   <g text-anchor="middle">
-      <text id="hat" x="100" y="58" font-size="50"></text>
-      <text id="face" x="100" y="102" font-size="50"></text>
       <text id="neck" x="100" y="145" font-size="36"></text>
       <text id="pet" x="45" y="170" font-size="36"></text>
     </g>
+    <g class="fx dinner">
+      <g transform="translate(0 -13)"><g class="fish"><ellipse cx="96" cy="171" rx="24" ry="12" fill="#6fd0ff"/><path d="M116 171l19-13v26Z" fill="#6fd0ff"/><circle cx="83" cy="168" r="3" style="fill:#120d2e"/></g></g>
+      <path d="M58 172h84l-10 28q-32 9-64 0Z" fill="#ff5fa2"/>
+      <path d="M58 172h84" stroke="#ffc2da" stroke-width="6" stroke-linecap="round"/>
+      <text x="100" y="194" font-size="15" text-anchor="middle" fill="#fff">МУР</text>
+    </g>
+    <text class="fx hand" x="100" y="68" font-size="62" text-anchor="middle">🖐️</text>
   </svg>
 <div id="say"></div>
 <div id="top"></div>
 <div id="lvl">Ур. 1</div>
-<div id="zz">💤</div>
+<div id="zz"><b>z</b><b>Z</b><b>Z</b></div>
 <script>
 const $=q=>document.querySelector(q);
 const cat=$(".moon"), say=$("#say");
-let likes=0, busyUntil=0, timer;
+let likes=0;
 const meows=["Мяу, {n}!","Мрррр, {n} 😻","{n}, погладь меня","Кто звал кота? А, это {n}","{n}, где моя еда? 🥞","Мяу-мяу, рад тебя видеть, {n}","{n}, ты мой любимый человек. Сегодня","Я не сплю, {n}, я думаю","{n}, почеши за ушком 👂","Фрррр! {n}, напугал","{n}, поставь лайк, и я мурлыкну","Кот на связи, {n} 📡","{n}, а рыбка есть? 🐟","Мяу! Это значит привет, {n}","{n}, садись, смотрим катку","Лапу дать не могу, {n}, занят","{n}, ты тоже из котов?","Хвост виляет, значит рад, {n}","{n}, за победу мяукнем вместе 🏆","Мур. Просто мур, {n}","{n}, не отвлекай, я на луне 🌙","Кис-кис тебе в ответ, {n}","{n}, блинчик будешь? Не дам","Мяу в квадрате, {n}!","{n}, кот всё видит 👀"];
 meows.push("{n}, ты сегодня кушал? 🍲","{n}, какой у тебя ранг?","{n}, кто твой мейн?","{n}, как настроение?","Мрр, {n}, расскажи новости","{n}, ты кот или собака? 🤔","{n}, оставайся, тут уютно","Мяу, {n}! Я скучал","{n}, удачи тебе в катках 🍀","{n}, выпей водички 💧","{n}, с тобой веселее","Ого, {n} пришёл! Прячу блинчики","{n}, угадай, победим или нет?","{n}, ты сегодня классный","Мурк, {n}! Как прошёл день?");
 const questions=["Кто ваш любимый герой? 🤔","Какой у вас ранг сейчас?","Победим эту катку? Пиши + или -","Танк, стрелок или маг?","Откуда вы смотрите? 🌍","Что вы сегодня ели? 🍕","Котики или собаки? 🐱🐶","Какой скин самый красивый?","Сколько лет играете в МЛ?","Какой герой вас бесит? 😾","Играете соло или с друзьями?","Чай или кофе? ☕","Ваш лучший стрик побед?","Кого бы вы забанили первым?","Как мне назвать мою рыбку? 🐟"];
 let asked=[];
 setInterval(()=>{
-  if(Date.now()<busyUntil||document.body.classList.contains("sleep")) return;
+  if(current||queue.length||sleeping()) return;
   if(!asked.length) asked=[...questions].sort(()=>Math.random()-.5);
-  react(asked.pop()); busyUntil=Date.now()+10000;
-  clearTimeout(timer); timer=setTimeout(idle,10000);
+  say_(asked.pop(),{ms:10000});
 },45000);
-let bag=[], hint=false;
+let bag=[];
 function meow(n){
   if(!bag.length) bag=[...meows].sort(()=>Math.random()-.5); // без повторов по кругу
   return bag.pop().replace("{n}",n);
 }
 const tips=[
-  ()=>`До новой шмотки: ${level<50?xp%1000:1000}/1000 ❤️`,
+  ()=>level<50?`До новой шмотки осталось ${1000-xp%1000} ❤️`:"Максимальный уровень! 👑",
   ()=>"Тапайте экран, и я сменю образ! 👕",
   ()=>"Напиши «Кот» или «Мяу» 💬",
   ()=>"1000 лайков = новый уровень и облик ✨",
-  ()=>"Пиши «гладить», «рыбка» или «спать» 🐾",
+  ()=>"Пиши «гладить», «покормить» или «спать» 🐾",
   ()=>"Подарок растит меня быстрее 🎁",
   ()=>`Танец кота на ${goal} лайках! 💃 Сейчас ${likes}`
 ];
 let tip=0, goal=5000;
-const idle=()=>say.textContent=tips[tip%tips.length]();
-setInterval(()=>{ if(Date.now()>=busyUntil&&!document.body.classList.contains("sleep")){tip++; idle();} },7000);
+const idle=()=>say.textContent=sleeping()?"Хррр... разбуди меня лайком":tips[tip%tips.length]();
+setInterval(()=>{ if(!current&&!sleeping()){tip++; idle();} },7000);
 function dance(){
-  react("Цель взята! Танцуем! 💃🎉",30,true); sound(3);
-  document.body.classList.add("dance");
-  setTimeout(()=>document.body.classList.remove("dance"),8000);
+  say_("Цель взята! Танцуем! 💃🎉",{ms:8000,pri:2,kind:"dance",
+    start(){ rain(30); music(8); body.add("dance","happy"); fly(["🎵","🎶","✨","💃"],220,7000); },
+    end(){ body.remove("dance","happy"); }});
 }
 const word=(text,list)=>new RegExp(`(^|[^а-яёa-z])(${list})($|[^а-яёa-z])`,"i").test(text);
 const answers=[ // [слова, ответ]
-  ["гладить|погладить|глажу","Мурррр, {n}, ещё! 🥰"],
-  ["рыбка|рыбку","Рыбка! {n}, ты лучший 🐟"],
-  ["спать","Хорошо, {n}, вздремну 😴"],
   ["танк","{n}, танк это надёжно 🛡️"],
   ["стрелок|адк","{n}, стрелок! Береги спину 🏹"],
   ["маг|мид","{n}, маг! Жги ✨"],
@@ -112,16 +183,61 @@ const answers=[ // [слова, ответ]
   ["соло","{n}, соло это для смелых 💪"],
   ["эпик|легенда|миф|мифик|слава","{n}, достойный ранг! 🏆"]
 ];
+// ===== сценки на команды (длительность ms можно менять) =====
+const body=document.body.classList;
+let timers=[];
+const later=(ms,f)=>timers.push(setTimeout(f,ms));
+function fly(chars,every,ms){ // сердечки, крошки и прочее вокруг кота
+  for(let t=0;t<ms;t+=every) later(t,()=>{
+    const f=document.createElement("div");
+    f.className="fly"; f.textContent=chars[Math.random()*chars.length|0];
+    f.style.left=60+Math.random()*220+"px"; f.style.top=90+Math.random()*80+"px";
+    document.body.append(f); setTimeout(()=>f.remove(),2000);
+  });
+}
+const actions=[
+  {words:"гладить|погладить|глажу|гладь|погладь", kind:"pet", ms:7000,
+   text:"Мурррр, {n}, ещё! 🥰",
+   start(){ body.add("petting","happy"); fly(["💖","💕","✨"],280,6000); purr(6); },
+   end(){ body.remove("petting","happy"); }},
+  {words:"покормить|покорми|кормить|корм|еда|рыбка|рыбку", kind:"feed", ms:8000,
+   text:"Ооо, рыбка! {n}, ты лучший 🐟",
+   start(){ body.add("eating");
+     later(1600,()=>fly(["✨","🫧"],400,2600));
+     later(5000,()=>{ body.add("full","happy"); say.textContent="Ням-ням... Вкуснятина! 😋"; fly(["💖"],350,1800); sound(); }); },
+   end(){ body.remove("eating","full","happy"); }},
+  {words:"спать|поспи|баю", kind:"sleep", ms:15000,
+   text:"Хорошо, {n}, вздремну 😴",
+   start(){ body.add("sleep"); later(4000,()=>say.textContent="Хррр... мне снятся блинчики 🥞"); later(10000,()=>say.textContent="Хррр... мррр... 💤"); },
+   end(){ wakeUp(); }}
+];
 function reply(text,name){
-  if(Date.now()<busyUntil) return true;
+  const act=actions.find(a=>word(text,a.words));
+  if(act){ say_(act.text.replace("{n}",name),{ms:act.ms,pri:1,kind:act.kind,start:act.start,end:act.end}); return true; }
   const found=answers.find(a=>word(text,a[0]));
   if(!found) return false;
-  react(found[1].replace("{n}",name),found[1].includes("🐟")?3:0);
-  if(found[0]==="спать"){ clearTimeout(timer); lastActive=0; document.body.classList.add("sleep"); }
+  say_(found[1].replace("{n}",name),{kind:"answer"});
   return true;
 }
 let lastMeow=0, audio, lastActive=Date.now(), xp=0, level=1;
 const fed={};
+function purr(sec){
+  audio=audio||new AudioContext(); audio.resume();
+  const t=audio.currentTime, o=audio.createOscillator(), g=audio.createGain(), lfo=audio.createOscillator(), depth=audio.createGain();
+  o.type="triangle"; o.frequency.value=70; lfo.frequency.value=22; depth.gain.value=.05;
+  g.gain.value=.06; lfo.connect(depth).connect(g.gain);
+  o.connect(g).connect(audio.destination); o.start(t); lfo.start(t); o.stop(t+sec); lfo.stop(t+sec);
+}
+function music(sec){ // простая мелодия на время танца
+  audio=audio||new AudioContext(); audio.resume();
+  const notes=[523,659,784,659,880,784,659,587];
+  for(let i=0;i<sec*4;i++){
+    const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.25;
+    o.type="square"; o.frequency.value=notes[i%8];
+    g.gain.setValueAtTime(.04,t); g.gain.exponentialRampToValueAtTime(.001,t+.2);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.22);
+  }
+}
 function sound(times=1){
   audio=audio||new AudioContext(); audio.resume();
   for(let i=0;i<times;i++){
@@ -132,10 +248,67 @@ function sound(times=1){
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.45);
   }
 }
-function wake(){ lastActive=Date.now(); document.body.classList.remove("sleep"); }
+const sleeping=()=>body.contains("sleep");
+function wakeUp(){
+  if(!sleeping()) return;
+  body.remove("sleep"); body.add("stretch"); setTimeout(()=>body.remove("stretch"),1400);
+}
+function wake(){ // лайк будит кота, но не во время команды «спать»
+  lastActive=Date.now();
+  if(sleeping()&&current?.kind!=="sleep"){ wakeUp(); idle(); }
+}
 setInterval(()=>{ // минута тишины и кот засыпает
-  if(Date.now()-lastActive>60000){ document.body.classList.add("sleep"); say.textContent="Хррр... разбуди меня лайком"; }
+  if(!current&&!queue.length&&Date.now()-lastActive>60000){ body.add("sleep"); idle(); }
 },5000);
+
+// ===== очередь реплик: по одной, без перебиваний =====
+// pri: 0 болтовня, 1 команды и подписки, 2 подарки и уровни (не теряются)
+const queue=[]; let current=null, endTimer;
+function say_(text,{ms=4000,pri=0,kind,start,end}={}){
+  const job={text,ms,pri,kind,start,end,at:Date.now()};
+  if(kind){
+    const i=queue.findIndex(j=>j.kind===kind);
+    if(i>=0){ if(kind==="level") queue[i]=job; return; } // такое уже ждёт
+    if(current?.kind===kind&&pri<2) return;              // такое уже идёт
+  }
+  if(pri<2&&queue.filter(j=>j.pri<2).length>=4){
+    const low=queue.findIndex(j=>j.pri<pri);
+    if(low<0) return;
+    queue.splice(low,1);
+  }
+  const at=queue.findIndex(j=>j.pri<pri);
+  queue.splice(at<0?queue.length:at,0,job);
+  if(current?.kind==="sleep"&&kind?.startsWith("gift:")) finish(); // подарок будит сразу
+  else next();
+}
+function next(){
+  if(current) return;
+  let job;
+  do job=queue.shift(); while(job&&job.pri<2&&Date.now()-job.at>(job.pri?45000:15000)); // устаревшее пропускаем
+  if(!job){ idle(); return; }
+  current=job;
+  wakeUp();
+  say.textContent=job.text;
+  say.style.animation="none"; say.offsetWidth; say.style.animation="";
+  cat.classList.remove("jump"); cat.getBoundingClientRect();
+  if(job.kind!=="sleep") cat.classList.add("jump");
+  job.start?.();
+  const short=job.kind?.startsWith("gift:")&&queue.length>3; // много подарков: быстрее
+  endTimer=setTimeout(finish,short?2000:job.ms);
+}
+function finish(){
+  clearTimeout(endTimer); timers.forEach(clearTimeout); timers=[];
+  const job=current; job?.end?.(); current=null;
+  next();
+}
+function rain(n){
+  for(let i=0;i<Math.min(n,30);i++){
+    const f=document.createElement("div");
+    f.className="food"; f.textContent="🥞";
+    f.style.left=Math.random()*320+"px"; f.style.animationDelay=i*.1+"s";
+    document.body.append(f); setTimeout(()=>f.remove(),1600+i*100);
+  }
+}
 const wardrobe={
   hat:["🎀","🧢","🎩","👒","🎓","⛑️","🪖","👑","🍄","🌸","🍓","🎃"],
   face:["👓","🕶️","🥽"],
@@ -148,61 +321,52 @@ function dress(L){ // каждый уровень меняет одну вещь
   const worn={};
   for(let i=2;i<=L;i++){ const k=slots[(i-2)%4]; worn[k]=wardrobe[k][Math.floor((i-2)/4)%wardrobe[k].length]; }
   for(const k of slots) $("#"+k).textContent=worn[k]||"";
+  const bow=worn.hat==="🎀", h=$("#hat"); // бантик маленький и на ушке, шапки на макушке
+  h.setAttribute("x",bow?126:100); h.setAttribute("y",bow?73:58); h.setAttribute("font-size",bow?28:50);
   $(".moon circle").setAttribute("fill",moons[Math.floor((L-1)/5)]);
   $("#lvl").textContent="Ур. "+L+(L===50?" МАКС":"");
 }
 function grow(n){
   xp+=n;
-  const next=Math.min(50,1+Math.floor(xp/1000)); // новый уровень каждые 200 очков
+  const next=Math.min(50,1+Math.floor(xp/1000)); // новый уровень каждые 1000 очков
   if(next>level){
     level=next; dress(level);
-    react(`Уровень ${level}! Зацени обновку 😼`,12,true); sound(2);
+    say_(`Уровень ${level}! Зацени обновку 😼`,{pri:2,kind:"level",start(){ rain(12); sound(2); }});
   }
 }
 function feed(name,coins){
   fed[name]=(fed[name]||0)+coins;
   $("#top").textContent="Кормильцы котика\n"+Object.entries(fed).sort((a,b)=>b[1]-a[1]).slice(0,3)
-    .map(([n,c],i)=>`${["🥇","🥈","🥉"][i]} ${n.slice(0,16)}: ${c} 🪙`).join("\n");
+    .map(([n,c],i)=>`${["🥇","🥈","🥉"][i]} ${[...n].slice(0,16).join("")}: ${c} 🪙`).join("\n");
   $("#top").style.display="block";
 }
-function react(text,foods=0,important=false){
-  if(!important&&Date.now()<busyUntil) return;
-  busyUntil=Date.now()+(important?4000:2500);
-  say.textContent=text;
-  cat.classList.remove("jump"); cat.getBoundingClientRect(); cat.classList.add("jump");
-  for(let i=0;i<Math.min(foods,30);i++){
-    const f=document.createElement("div");
-    f.className="food"; f.textContent="🥞";
-    f.style.left=Math.random()*320+"px"; f.style.animationDelay=i*.1+"s";
-    document.body.append(f); setTimeout(()=>f.remove(),1600+i*100);
-  }
-  clearTimeout(timer); timer=setTimeout(idle,4000);
-}
 function handle({event,data}){
-  const name=data?.nickname||"Кто-то";
+  const name=[...(data?.nickname||"Кто-то")].slice(0,20).join("");
   if(["like","gift","follow","share","chat"].includes(event)) wake();
   if(event==="like"){
     likes+=data.likeCount||1;
     grow(data.likeCount||1);
     if(likes>=goal){ goal=(Math.floor(likes/5000)+1)*5000; dance(); }
-    else if(Date.now()>=busyUntil) idle();
+    else if(!current) idle();
   }
   if(event==="gift"){
     if(data.giftType===1&&!data.repeatEnd) return; // ждём конец серии
     const count=data.repeatCount||1, coins=(data.diamondCount||1)*count;
     feed(name,coins);
-    if(coins>=100){ react(`ВАУ! ${name}, ${data.giftName}!!! 🤩`,30,true); sound(3); }
-    else if(coins>=10){ react(`${name}, ${data.giftName}! Обожаю 😻`,12,true); sound(2); }
-    else { react(`${name}, спасибо за ${data.giftName}!`,count,true); sound(); }
+    const [text,foods,meows_]=coins>=100?[`ВАУ! ${name}, ${data.giftName}!!! 🤩`,30,3]
+      :coins>=10?[`${name}, ${data.giftName}! Обожаю 😻`,12,2]
+      :[`${name}, спасибо за ${data.giftName}!`,count,1];
+    say_(text,{pri:2,kind:`gift:${name}:${data.giftName}`,start(){ rain(foods); sound(meows_); }});
     grow(coins*20);
   }
-  if(event==="follow") react(`${name}, добро пожаловать! 🐾`,3,true);
-  if(event==="share") react(`${name} позвал друзей, мяу! 📣`,5,true);
+  if(event==="follow") say_(`${name}, добро пожаловать! 🐾`,{pri:1,start(){ rain(3); }});
+  if(event==="share") say_(`${name} позвал друзей, мяу! 📣`,{pri:1,start(){ rain(5); }});
   if(event==="chat"&&reply(data.comment||"",name)) return;
-  if(event==="chat"&&/(^|[^а-яёa-z])(мя+у|кот(ик)?|meow)($|[^а-яёa-z])/i.test(data.comment||"")&&Date.now()>=busyUntil) {
-    react(meow(name));
-    if(Date.now()-lastMeow>15000){ sound(); lastMeow=Date.now(); }
-  };
+  if(event==="chat"&&/(^|[^а-яёa-z])(мя+у|кот(ик)?|meow)($|[^а-яёa-z])/i.test(data.comment||"")) {
+    say_(meow(name),{kind:"meow",start(){
+      if(Date.now()-lastMeow>15000){ sound(); lastMeow=Date.now(); }
+    }});
+  }
 }
 function connect(){
   const ws=new WebSocket("ws://127.0.0.1:21213/");
@@ -215,14 +379,17 @@ if(location.search.includes("test")){
   const demo=[["like",{likeCount:1000}],["gift",{nickname:"Тест",giftName:"Rose",repeatCount:8}],["follow",{nickname:"Тест"}],["chat",{nickname:"Тест",comment:"мяу"}]];
   let n=0;
   const link=new WebSocket("ws://127.0.0.1:21213/");
-  link.onopen=()=>react("✅ TikFinity подключён",0,true);
-  link.onerror=()=>react("❌ Нет связи с TikFinity",0,true);
+  link.onopen=()=>say_("✅ TikFinity подключён",{pri:2});
+  link.onerror=()=>say_("❌ Нет связи с TikFinity",{pri:2});
   setTimeout(()=>setInterval(()=>{const [event,data]=demo[n++%4]; handle({event,data});},5000),3000);
 }
-// проверка без эфира: клавиши 1-4
+// проверка без эфира: клавиши 1-4, 5 уровень, 6 гладить, 7 покормить, 8 спать, 9 танец
 onkeydown=e=>{
   const t={1:["like",{likeCount:500}],2:["gift",{nickname:"Тест",giftName:"Rose",repeatCount:8}],3:["follow",{nickname:"Тест"}],4:["chat",{nickname:"Тест",comment:"мяу"}]}[e.key];
   if(e.key==="5") grow(1000);
+  if(e.key==="9") dance();
+  const c={6:"гладить",7:"покормить",8:"спать"}[e.key];
+  if(c) handle({event:"chat",data:{nickname:"Тест",comment:c}});
   if(t) handle({event:t[0],data:t[1]});
 };
 </script>
