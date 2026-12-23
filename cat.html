@@ -735,4 +735,62 @@ tips.push(...cmds.map(t=>()=>t));
 #lvl::after{left:10px;bottom:4px;height:4px;width:calc(var(--xp,0)*94px)}
 #stats{left:130px;width:226px}
 </style>
+<style>#help.ask{display:table}</style>
+<script>
+// кот слушает ответы на свои вопросы 40 секунд
+const reacts=[ // по порядку вопросов
+ "{a}? Уважаю выбор 😎","{a}? Ого, сильно 🏆","{a}? Я запомнил твой прогноз 👀","{a}? Отличная роль ✨","{a}? Мяу, передавай там привет 🌍",
+ "{a}? Звучит вкусно, поделишься? 😋","{a}? Интересный выбор 🐾","{a}? Красивый, одобряю 🤩","{a}? Да ты ветеран! 🎖️","{a}? Меня он тоже бесит 😾",
+ "{a}? Кот всегда в твоей команде 🤝","{a}? Наливаю! ☕","{a}? Вот это серия! 🔥","{a}? Бан одобрен 🔨","{a}? Хорошее имя для рыбки 🐟"];
+let quiz=null;
+function closeQuiz(){
+  if(!quiz) return;
+  clearTimeout(quiz.timer);
+  const list=Object.values(quiz.votes); quiz=null; $("#help").classList.remove("ask");
+  if(list.length<2) return;
+  const count={}; list.forEach(a=>count[a.toLowerCase()]=(count[a.toLowerCase()]||0)+1);
+  const [best,n]=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
+  say_(n>1?`Ответили ${list.length}! Чаще всего: «${best}» 📊`:`Ответили ${list.length}, и все по-разному! Спасибо 💛`,{pri:1,kind:"sum",ms:6000});
+}
+const prevSay=say_;
+say_=(text,o={})=>{
+  if(questions.includes(text)) o={...o,start(){
+    closeQuiz();
+    quiz={i:questions.indexOf(text),votes:{},timer:setTimeout(closeQuiz,40000)};
+    $("#help").textContent="❓ "+text; $("#help").classList.add("ask");
+  }};
+  prevSay(text,o);
+};
+const prevChat=handle;
+handle=msg=>{
+  const {event,data}=msg, c=(data?.comment||"").trim();
+  const skip=!quiz||event!=="chat"||!c||actions.some(a=>word(c,a.words))||word(c,"бей|бить|лови|ловить|желание|мяу|кот|котик|meow")||/http|www\.|хуй|пизд|бля|еба|сук[аи]/i.test(c);
+  if(skip) return prevChat(msg);
+  const name=[...(data.nickname||"Кто-то")].slice(0,16).join(""), id=data.uniqueId||name;
+  if(quiz.votes[id]) return; // один ответ с человека
+  const a=[...c].slice(0,24).join("");
+  quiz.votes[id]=a; wake(); lastSeen=Date.now(); remember(id,name); care(0,2);
+  say_(`${name}: `+reacts[quiz.i].replace("{a}",()=>a),{pri:1,kind:"ans:"+id,ms:3500});
+};
+</script>
+<script>
+// новые вопросы и реакции (пары: вопрос, ответ)
+for(const [q,r] of [
+ ["Какое у вас любимое время для катки? 🌙","{a}? Кот тоже тогда не спит 😼"],
+ ["Если бы я был героем, то каким? 🐱","{a}? Мрр, мне подходит!"],
+ ["У кого есть питомец? Как зовут? 🐾","{a}? Передай от меня мяу 💛"],
+ ["Что было смешного сегодня? 😹","{a}? Ха, мурчу от смеха"],
+ ["Какую песню сейчас слушаете? 🎧","{a}? Добавляю в кошачий плейлист 🎶"]
+]){ questions.push(q); reacts.push(r); }
+const chatter=["Я не толстый, я пушистый 😼","Кто поставит лайк, тому мурчу мысленно 💛","Луна сегодня мягкая, проверял лично 🌙","Мой ранг: мифический лежебока 🏆","Если победим, я сделаю кувырок. Наверное 🤸","Напоминаю: попейте водички 💧","Я всё вижу. Особенно еду 👀"];
+tips.push(...chatter.map(t=>()=>t));
+const pick=list=>list[Math.random()*list.length|0];
+const luck=(words,kind,intro,results)=>{
+  act(words,kind,6000,intro,["happy"],()=>later(1500,()=>{ say.textContent+=" "+pick(results); fly(["✨","🔮"],300,2500); sound(); }));
+  tips.push(()=>`Напиши «${words.split("|")[0]}» ✨`);
+};
+luck("предсказание|гадание","luck","{n}, смотрю в луну...",["Сегодня будет винстрик! 🔥","Тебя ждёт приятный сюрприз 🎁","Тиммейты будут адекватные. Чудо! 🙏","Лучше сначала поешь 🍜","Удача на твоей стороне 🍀"]);
+luck("монетка|орел|решка","coin","{n}, подбрасываю лапой...",["Орёл! 🦅","Решка! 🪙"]);
+luck("кто я","who","{n}, ты у нас...",["главный по мемам 😹","тайный миф 🏆","хранитель блинчиков 🥞","лучший друг кота 💛","ночной охотник 🌙"]);
+</script>
 </body></html>
