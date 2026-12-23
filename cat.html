@@ -827,9 +827,12 @@ handle=msg=>{
   if(sleeping()&&!current&&event!=="gift"){
     if(event==="like"){ const n=data.likeCount||1; alarm+=n; likes+=n; grow(n); }
     if(!sleeping()||current) return;
-    if(alarm<100){ say.textContent=`Хррр... будим вместе: ${alarm}/100 ❤️`; return; }
+    if(alarm<200) return;
     alarm=0; lastActive=lastSeen=Date.now(); wakeUp(); rain(15);
-    say_("А?! Кто здесь?! Всё, не сплю! 🙀",{pri:2,kind:"woke"}); return;
+    say_("А?! Кто здесь?! Всё, не сплю! 🙀",{pri:2,kind:"woke",start(){
+      for(let i=0;i<6;i++) tone(1400,1400,.08,"square",i*.12,.09); // будильник
+      tone(400,1300,.3,"triangle",.8,.15); tone(1300,500,.5,"triangle",1.1,.15); // испуганное «мяу»
+    }}); return;
   }
   if(event==="gift") alarm=0;
   prevHandle2(msg);
@@ -842,12 +845,17 @@ addEventListener("keydown",e=>{
 });
 </script>
 <script>
+$("#say").insertAdjacentHTML("beforebegin",'<div id="alarm" style="display:none;width:300px;margin:0 auto;padding:10px;border-radius:18px;background:#19143d;border:3px solid #8fa8ff;color:#fff;font-size:22px">Разбудите кота! 😴<div style="position:relative;height:30px;margin-top:6px;border-radius:15px;background:#ffffff30;overflow:hidden"><i id="afill" style="display:block;height:100%;width:0;background:#ff5fa2;transition:width .3s"></i><span id="acount" style="position:absolute;inset:0;line-height:30px;font-size:20px;text-shadow:0 0 4px #000">0/200</span></div></div>');
 // во время игры кот молчит: остаются только подарки, новый уровень и итоги
 const prevSay2=say_;
 say_=(text,o={})=>{ if(game&&(o.pri||0)<2) return; prevSay2(text,o); };
 setInterval(()=>{
   if(game) for(let i=queue.length-1;i>=0;i--) if(queue[i].pri<2) queue.splice(i,1);
-  say.style.display=game&&(!current||current.pri<2)?"none":"";
+  const deep=sleeping()&&!current&&!game;
+  $("#alarm").style.display=deep?"block":"none";
+  if(deep){ $("#acount").textContent=`${Math.min(alarm,200)}/200 ❤️`; $("#afill").style.width=Math.min(alarm,200)/2+"%"; }
+  else if(!sleeping()) alarm=0;
+  say.style.display=deep||game&&(!current||current.pri<2)?"none":"";
 },100);
 </script>
 </body></html>
