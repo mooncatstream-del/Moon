@@ -524,11 +524,13 @@ handle=msg=>{
   }
   oldHandle(msg);
 };
-// раз в 3 минуты, только если зрители активны: босс через раз
+// игра каждые 3 минуты, первая через минуту; занятость репликами не мешает
+let nextGame=Date.now()+60000;
 setInterval(()=>{
-  if(Date.now()-lastSeen>120000||current) return;
+  if(game||Date.now()<nextGame||Date.now()-lastSeen>300000) return;
+  nextGame=Date.now()+180000;
   play(turn%2?["box","fish","mouse","fly","meteor"][(turn>>1)%5]:"boss"); turn++;
-},180000);
+},5000);
 // тест: Q босс, W рыбка, E бабочка, R звездопад, T голод, Y «бей»/«лови»
 addEventListener("keydown",e=>{
   const g={KeyQ:"boss",KeyW:"fish",KeyE:"fly",KeyR:"meteor"}[e.code];
@@ -825,6 +827,7 @@ handle=msg=>{
   }
   if(game?.type==="mouse"&&event==="like") game.done+=data.likeCount||1;
   if(sleeping()&&!current&&event!=="gift"){
+    if(event==="like"||event==="chat") lastSeen=Date.now(); // спящему коту тоже приходят игры
     if(event==="like"){ const n=data.likeCount||1; alarm+=n; likes+=n; grow(n); }
     if(!sleeping()||current) return;
     if(alarm<200) return;
