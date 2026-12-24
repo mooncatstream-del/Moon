@@ -266,6 +266,15 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 .miniTrack{display:block;height:clamp(5px,calc(var(--unit)*.026),10px);border-radius:99px;background:#514567;margin-top:.12em;overflow:hidden}
 #miniFill{display:block;height:100%;background:linear-gradient(90deg,#ff946f,#ffeb87);border-radius:inherit;transition:width .2s}
 @media(prefers-reduced-motion:reduce){#miniFill{transition:none}}
+#goalLine{align-self:center;display:flex;align-items:center;justify-content:center;flex:0 0 auto;gap:.5em;max-width:98%;padding:.26em .72em;margin:0 auto 7px;border-radius:1em;background:#201936f5;border:1px solid #ae8adf;color:#fffbf3;font-size:16px;font-weight:800;line-height:1.16;font-variant-numeric:tabular-nums;text-align:center}
+#goalValue{color:#ffdf80;white-space:nowrap}
+#goalLine.likes{border-color:#fd9ab2}
+#goalLine.likes b{color:#ffa9bd}
+#goalLine.near{border-color:#7efada}
+#goalLine.near b{color:#7efada}
+.focus #goalLine{font-size:clamp(12px,calc(var(--unit)*.061),21px);margin:0 auto 3px;padding:.25em .55em}
+.focus #talkBox{padding-bottom:4px}
+@media(max-height:310px){.focus #goalLine{font-size:12px;padding-block:2px}}
 </style></head>
 <body class="focus">
 <header><div class="brand"><svg viewBox="-25 -25 50 50" aria-hidden="true"><path fill="#ffda7c" d="M7-23A23 23 0 1 0 22 8A20 20 0 0 1 7-23Z"/><path d="M-8 2L-9-10L-1-5Q3-6 7-4L15-9L14 2Q12 11 2 10Q-7 9-8 2" fill="#c5adff"/><circle cx="-2" cy="1" r="1.6" fill="#21173f"/><circle cx="8" cy="1" r="1.6" fill="#21173f"/><path fill="#ffdf8d" d="M16-23L18-17L23-15L18-13L16-7L14-13L9-15L14-17Z"/></svg><div>Moon Cat<small>Зимняя арена</small></div></div>
@@ -287,6 +296,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
    </div>
   </div>
   <div id="gameBar" hidden><span id="gameText"></span><div class="track"><i id="gFill"></i></div></div><span id="shortLv"><span id="miniLevel"></span><span class="miniTrack" role="progressbar" aria-label="Опыт уровня" aria-valuemin="0" aria-valuemax="1000" id="miniXP"><i id="miniFill"></i></span></span><div id="petMini" role="img"><svg viewBox="0 0 20 15"><path fill="#ffb958" d="M1 3H19L15 13H5Z"/></svg><div class="track"><i id="foodMini"></i></div><b id="foodValue"></b><svg viewBox="0 0 20 18"><path d="M10 17C-10 4 6 -4 10 3C14 -4 30 4 10 17Z" fill="#69e1c2"/></svg><div class="track"><i id="moodMini"></i></div><b id="moodValue"></b></div><div id="talkBox"><div id="speech" role="status" aria-live="polite">Мяу! Ты на какой роли играешь?</div><div id="progress"></div></div>
+  <div id="goalLine"><span id="goalLabel"></span><b id="goalValue"></b></div>
  </div><div class="levels">
   <div class="row"><span id="level">Ур. 1</span><span id="accessory"></span><span id="xp"></span></div>
   <div class="track"><i id="meter"></i></div>
@@ -338,7 +348,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 <h3>Примерка уровня</h3>
 <label>1 <input id="lvSlider" type="range" min="1" max="100"><b>100</b></label>
 <div class="row"><span id="fit"></span><button class="chip" id="restore">Мой уровень</button></div>
-<p>Бегунок показывает наряд без начисления опыта. Обычное действие приносит 100 XP, победа в мини-игре даёт 250 XP. Уровень стоит 1000 XP. На каждом пятом уровне кот танцует, на каждом десятом меняет облик. Примерка и автопоказ не дают опыта.</p>
+<p>Под котом видно, сколько лайков осталось до танца. Один лайк даёт 1 XP, одна монета подарка даёт 20 XP. Прогресс общий. Лайки также будят кота и наносят урон боссу. Бегунок показывает наряд без начисления опыта. Обычное действие приносит 100 XP, победа в мини-игре даёт 250 XP. Уровень стоит 1000 XP. На каждом пятом уровне кот танцует, на каждом десятом меняет облик. Примерка и автопоказ не дают опыта.</p>
 </dialog>
 <dialog id="guide"><div class="head"><h2>Команды кота</h2><button id="close" class="square" aria-label="Закрыть" data-icon="close"></button></div>
 <p>Нажми на фразу для проверки или введи её без восклицательного знака. Регистр и «ё» не важны. В длинных командах кот прощает одну опечатку, если смысл однозначен.</p>
@@ -1541,7 +1551,7 @@ function petTick(dt){
  const need=stats.food<30&&(stats.mood>=30||lastNeed!=='food')?'food':'mood';
  message(requests[need][lineIndex++%3]);lastNeed=need;
  choices(need==='food'?['Покормить','Статус']:['Погладить','Обнять','Играть']);
- delayToHint=18;careWait=40
+ delayToHint=6;careWait=40
 }
 
 const isPuzzle=t=>t==='race'||t==='wing';
@@ -1711,21 +1721,58 @@ function applyMoon(){document.body.classList.toggle('clear',!opts.moon&&document
 
 const profiles=saved('people',{});
 for(const who of ['Кира','Макс','Лиса'])if(profiles[who])Object.assign(profile(who),profiles[who]);
-let preview=0,game=null,bonus=[],pageNum=0,stillTime=0,untilGame=60,gameRound=0,delayToHint=18,away=false,testing=false;
+let preview=0,game=null,bonus=[],pageNum=0,stillTime=0,untilGame=60,gameRound=0,delayToHint=4,away=false,testing=false;
 const finalLevel=()=>preview||stats.lv;
 function record(){
  save('pet',stats);save('people',Object.fromEntries([...guests.entries()].filter(([n])=>['Кира','Макс','Лиса'].includes(n))))
 }
-function hud(){
- const l=finalLevel(),caption='Ур. '+l;
- $('level').textContent=(preview?'Примерка · ':'')+caption;
- $('miniLevel').textContent=preview?'Ур. '+l+' ✧':caption;
+// Строка прогресса обновляется независимо от очереди реплик.
+function danceGoal(){
+ const lv=stats.lv;
+ if(lv>=100)return null;
+ const next=lv+5-lv%5;
+ return {next,remaining:(next-lv)*1000-stats.xp,levelXP:1000-stats.xp}
+}
+function likeWord(n){
+ const last=n%10;
+ if(n%100>=11&&n%100<=14)return 'лайков';
+ return last===1?'лайк':last>=2&&last<=4?'лайка':'лайков'
+}
+let lastGoal='',hintTurn=0;
+const countLikes=n=>n+' '+likeWord(n);
+function updateGoal(){
+ const boss=game?.type==='boss';
+ const mode=away?'sleep':preview?'preview':boss&&(game.pre||game.t%14<7)?'battle':
+  bonus.some(b=>b.type==='dance')?'earned':stats.lv===100?'max':'dance';
+ const key=mode+'|'+stats.lv+'|'+stats.xp+'|'+wakeLikes+'|'+preview;
+ if(lastGoal===key)return;
+ lastGoal=key;
+ const goal=danceGoal(),left=wakeGoal-wakeLikes;
+ let label,value;
+ if(mode==='sleep'){value=left+' '+likeWord(left);label='До подъёма'}
+ else if(mode==='preview'){label='Примерка';value='Ур. '+preview}
+ else if(mode==='battle'){label='♥ 1 лайк';value='−1 HP босса'}
+ else if(mode==='earned'){label='Танец';value=game?'после игры':'уже скоро!'}
+ else if(!goal){label='Ур. 100 · Напиши';value='«Танец»'}
+ else {label='До танца';value=countLikes(goal.remaining)}
+ $('goalLabel').textContent=label;$('goalValue').textContent=value;
+ $('goalLine').classList.toggle('likes',mode==='sleep'||mode==='battle');
+ $('goalLine').classList.toggle('near',mode==='dance'&&goal.remaining<=1000)
+}
+function xpMeters(l){
  const points=l===100?1000:preview?0:lim(stats.xp,0,1000);
  $('meter').style.width=$('miniFill').style.width=points/10+'%';
  $('miniXP').setAttribute('aria-valuenow',String(points));
  $('miniXP').setAttribute('aria-valuetext',l===100?'Максимальный уровень':preview?'Примерка':points+' из 1000 XP');
- $('accessory').textContent=skins[skin][0]+' · '+piece(l);
  $('xp').textContent=preview?'Опыт сохранён':stats.lv===100?'Максимум':stats.xp+' / 1000 XP';
+}
+function hud(){
+ updateGoal();
+ const l=finalLevel(),caption='Ур. '+l;
+ $('level').textContent=(preview?'Примерка · ':'')+caption;
+ $('miniLevel').textContent=preview?'Ур. '+l+' ✧':caption;
+ $('accessory').textContent=skins[skin][0]+' · '+piece(l);
+ xpMeters(l);
  $('lvSlider').value=l;$('restore').disabled=!preview;
  meterUI();
  $('sizes').textContent=opts.size+' px';updateArena();
@@ -1738,9 +1785,10 @@ function previewLevel(l){
  if(away)return;
  preview=l;skin=skinAt(finalLevel());mount();hud()
 }
-function reward(points){
- if(away||auto||preview||stats.lv>=100)return;
- stats.xp+=points;
+function reward(points,viewer=false){
+ if((away&&!viewer)||auto||preview||game?.training||stats.lv>=100||!Number.isSafeInteger(points)||points<=0)return;
+ const oldLevel=stats.lv;
+ stats.xp+=Math.min(points,(100-stats.lv)*1000-stats.xp);
  while(stats.xp>=1000&&stats.lv<100){
   stats.xp-=1000;stats.lv++;
   const l=stats.lv,change=l%10===0;
@@ -1748,7 +1796,12 @@ function reward(points){
   if(!(l%5))bonus.push({l,type:'dance',msg:'Уровень '+l+'! Время танцевать!'})
  }
  if(stats.lv===100)stats.xp=0;
- hud();record()
+ if(oldLevel===stats.lv&&viewer){
+  xpMeters(finalLevel());updateGoal();save('pet',stats);
+ }else{hud();record()}
+ if(hintTurn&&oldLevel===stats.lv&&!game&&!active&&!away&&!preview){
+  const turn=hintTurn;setSpeech(progressHint(turn)[0]);hintTurn=turn
+ }
 }
 function care(k){
  if(auto||preview)return;
@@ -1758,9 +1811,9 @@ function care(k){
  hud();record()
 }
 function presentBonus(){
- if(!bonus.length||game||active||auto)return;
+ if(!bonus.length||away||game||active||auto||preview)return;
  const q=bonus.shift();if(q.type==='morph')skin=skinAt(q.l);
- mount();hud();
+ mount(q.l);hud();
  const job=result(q.type,[q.msg],['Дружба','Уровень','Ещё']);job.protected=true;job.variant=q.type==='dance'?Math.floor(q.l/5):0;
  startAction('Уровень '+q.l,job,false,true)
 }
@@ -1883,6 +1936,7 @@ function chatCommand(txt,who=$('guest').value){
  if(run(txt,'',who))viewerActivity()
 }
 function wakeMeter(){
+ updateGoal();
  $('wakeLikes').textContent=wakeLikes+' / '+wakeGoal;
  $('wakeFill').style.width=100*wakeLikes/wakeGoal+'%'
 }
@@ -1906,7 +1960,7 @@ function sleepLikes(n){
   if(Math.floor(wakeLikes/50)>Math.floor(prev/50))playClip('twinkle',.54);
   return
  }
- away=false;inactiveSeconds=0;delayToHint=18;
+ away=false;inactiveSeconds=0;delayToHint=6;
  $('wakeBar').hidden=true;document.body.classList.remove('asleep');$('countdown').textContent=clockLabel();
  $('model').setAttribute('role','button');$('model').setAttribute('aria-label','Погладить кота');
  $('model').setAttribute('tabindex','0');
@@ -1959,12 +2013,30 @@ function idleGesture(dt){
  if(m.t>=m.duration)resetGesture()
 }
 
+function progressHint(turn){
+ const g=danceGoal(),lv=stats.lv;
+ if(turn===1||turn===5){
+  if(!g)return ['Уже 100-й уровень! Танцую по команде «Танец».',['Танец','Облик']];
+  return [turn===1?'На '+g.next+'-м уровне станцую! Ещё '+countLikes(g.remaining)+'.':
+   (g.next%10===0?'Танец и новый облик через ':'До танца ещё ')+countLikes(g.remaining)+'!',['Погладить','Покормить','Статус']]
+ }
+ if(turn===3||turn===7){
+  if(!g)return ['Все облики открыты! Напиши «Облик».',['Облик','Танец']];
+  return [turn===3?'Ещё '+countLikes(g.levelXP)+' до ур. '+(lv+1)+'! Обновка — '+slotNames[lv%10]+'.':
+   'Ур. '+lv+' · '+stats.xp+' из 1000 XP. За монету подарка +20 XP!',['Погладить','Лапу','Статус']]
+ }
+ if(turn===2)return [g?'1000 лайков — новый уровень и обновка для меня!':'В бою каждый лайк снимает 1 HP у босса!',['Команды','Статус']];
+ if(turn===6)return [g?'Лайк даёт 1 XP, а в бою ещё и бьёт босса!':opts.sleepAfter?'Если я усну, меня разбудят '+wakeGoal+' лайков!':'Лайки бьют босса, а «Кусь» по мишени снимает 15% HP!',['Статус','Команды']];
+ return null
+}
 function ambient(dt){
- if($('roster').open||active||auto||game||bonus.length||$('guide').open||$('settings').open||document.activeElement===$('msg'))return;
- if(!opts.idle)return;
- if((delayToHint-=dt)>0)return;delayToHint=18;
- stillTime++;
- if(stillTime%3){
+ if($('roster').open||active||auto||game||bonus.length||$('guide').open||$('settings').open||(document.activeElement===$('msg')&&$('msg').value.trim()))return;
+ if(!opts.idle||preview||document.hidden)return;
+ if((delayToHint-=dt)>0)return;delayToHint=9;
+ const turn=(++stillTime)%8;
+ const tip=progressHint(turn);
+ if(tip){message(tip[0]);hintTurn=turn;choices(tip[1]);return}
+ if(turn===4||stillTime%16===0){
    const str=hint();message(str);const key=str.slice(str.indexOf('«')+1,-1);choices([key,'Команды','Дружба']);return
  }
  const act=choose('general|banter|wink|sneeze|knead|sleep');
@@ -2013,8 +2085,8 @@ const pressed=(b,flag)=>b.setAttribute('aria-pressed',String(flag));
 function tag(parent,n){[...$(parent).children].forEach((b,i)=>pressed(b,n===i))}
 let active=null,skin=skinAt(stats.lv),mode=0,cursor=[0,0],goal=[0,0],parts={},auto=false,last=0,clock=0;
 const still=window.matchMedia('(prefers-reduced-motion: reduce)');
-function mount(){
- $('model').innerHTML=winterScene(skin,finalLevel(),opts.season);tag('looks',Object.keys(skins).indexOf(skin));props(away?'sleep':game?.type||active?.type||'',active?.variant||0);
+function mount(dressedAt=finalLevel()){
+ $('model').innerHTML=winterScene(skin,dressedAt,opts.season);tag('looks',Object.keys(skins).indexOf(skin));props(away?'sleep':game?.type||active?.type||'',active?.variant||0);
 }
 function props(type,v=0){
  for(const [id,html] of Object.entries(propSet(type,v,game?.foe??1,game)))$('mc-'+id).innerHTML=html;
@@ -2031,6 +2103,7 @@ function drawPose(frame){
 
 }
 function setSpeech(txt){
+ hintTurn=0;
  const el=$('speech');
  if(el.textContent===txt)return;
  if(!txt.includes('«')||!document.createTextNode){el.textContent=txt;return}
@@ -2068,7 +2141,7 @@ function controls(m,p=0){
 function stopPreviewAuto(cycle){if(!cycle&&auto)autoSet(false)}
 function startAction(txt,job,cycle=false,free=false,n=$('guest').value){
  if(away)return;
- resetGesture();stopPreviewAuto(cycle);stopSound();delayToHint=18;
+ resetGesture();stopPreviewAuto(cycle);stopSound();delayToHint=6;
  const {type,next}=job;
  active={...job,t:0,at:0,variant:job.variant||0,len:acts[type]?.[1]||4.5};
  soundStart(active);
@@ -2122,7 +2195,7 @@ function tick(now){
  last=now;const dt=Math.min(delta,.22);clock+=dt;
  for(let i=0;i<2;i++)cursor[i]+=(goal[i]-cursor[i])*(1-Math.exp(-dt*7));
  const elapsed=Math.min(delta,1);
- const asleep=napTick(elapsed);
+ const asleep=napTick(elapsed);updateGoal();
  if(!asleep)schedule(dt);
  petTick(elapsed);
  if(asleep)return;
@@ -2276,6 +2349,7 @@ function addGift(d){
  row.coins+=coins;live.coins+=coins;donors.set(key,row);
  if(!topDonor||row.coins>topDonor.coins)topDonor=row;
  if(topDonor===row)renderTop();
+ reward(Math.min(coins,5000)*20,true);
  liveStatus()
 }
 
@@ -2312,6 +2386,7 @@ function handleLive(raw){
   const n=Number(data.likeCount??data.count??0);
   if(!Number.isSafeInteger(n)||n<=0)return;
   live.likes+=n;liveStatus();
+  reward(n,true);
   if(away){sleepLikes(n);return}
   viewerActivity();
   if(!paused&&game?.type==='boss')hitBoss(n);
