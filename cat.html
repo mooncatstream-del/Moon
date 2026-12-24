@@ -275,6 +275,12 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 .focus #goalLine{font-size:clamp(12px,calc(var(--unit)*.061),21px);margin:0 auto 3px;padding:.25em .55em}
 .focus #talkBox{padding-bottom:4px}
 @media(max-height:310px){.focus #goalLine{font-size:12px;padding-block:2px}}
+#goalLine.outfit{display:grid;grid-template-columns:auto auto;gap:.25em .45em;padding:.29em .75em .38em;min-width:74%;border-radius:.87em;justify-content:space-between}
+#outfitTrack{display:none}
+.outfit #outfitTrack{display:block;grid-column:1/-1;height:.36em;background:#564b72;border-radius:1em;overflow:hidden}
+#outfitFill{display:block;height:100%;background:linear-gradient(90deg,#ff9d83,#ffde75);border-radius:inherit}
+.near #outfitFill{background:linear-gradient(90deg,#60c9ff,#7efada)}
+@media(max-width:225px){.focus #goalLine.outfit{font-size:clamp(10px,6vw,12px);padding-inline:.48em;gap:.23em .36em}}
 </style></head>
 <body class="focus">
 <header><div class="brand"><svg viewBox="-25 -25 50 50" aria-hidden="true"><path fill="#ffda7c" d="M7-23A23 23 0 1 0 22 8A20 20 0 0 1 7-23Z"/><path d="M-8 2L-9-10L-1-5Q3-6 7-4L15-9L14 2Q12 11 2 10Q-7 9-8 2" fill="#c5adff"/><circle cx="-2" cy="1" r="1.6" fill="#21173f"/><circle cx="8" cy="1" r="1.6" fill="#21173f"/><path fill="#ffdf8d" d="M16-23L18-17L23-15L18-13L16-7L14-13L9-15L14-17Z"/></svg><div>Moon Cat<small>Зимняя арена</small></div></div>
@@ -296,7 +302,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
    </div>
   </div>
   <div id="gameBar" hidden><span id="gameText"></span><div class="track"><i id="gFill"></i></div></div><span id="shortLv"><span id="miniLevel"></span><span class="miniTrack" role="progressbar" aria-label="Опыт уровня" aria-valuemin="0" aria-valuemax="1000" id="miniXP"><i id="miniFill"></i></span></span><div id="petMini" role="img"><svg viewBox="0 0 20 15"><path fill="#ffb958" d="M1 3H19L15 13H5Z"/></svg><div class="track"><i id="foodMini"></i></div><b id="foodValue"></b><svg viewBox="0 0 20 18"><path d="M10 17C-10 4 6 -4 10 3C14 -4 30 4 10 17Z" fill="#69e1c2"/></svg><div class="track"><i id="moodMini"></i></div><b id="moodValue"></b></div><div id="talkBox"><div id="speech" role="status" aria-live="polite">Мяу! Ты на какой роли играешь?</div><div id="progress"></div></div>
-  <div id="goalLine"><span id="goalLabel"></span><b id="goalValue"></b></div>
+  <div id="goalLine"><span id="goalLabel"></span><b id="goalValue"></b><span id="outfitTrack" aria-hidden="true"><i id="outfitFill"></i></span></div>
  </div><div class="levels">
   <div class="row"><span id="level">Ур. 1</span><span id="accessory"></span><span id="xp"></span></div>
   <div class="track"><i id="meter"></i></div>
@@ -348,7 +354,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 <h3>Примерка уровня</h3>
 <label>1 <input id="lvSlider" type="range" min="1" max="100"><b>100</b></label>
 <div class="row"><span id="fit"></span><button class="chip" id="restore">Мой уровень</button></div>
-<p>Под котом видно, сколько лайков осталось до танца. Один лайк даёт 1 XP, одна монета подарка даёт 20 XP. Прогресс общий. Лайки также будят кота и наносят урон боссу. Бегунок показывает наряд без начисления опыта. Обычное действие приносит 100 XP, победа в мини-игре даёт 250 XP. Уровень стоит 1000 XP. На каждом пятом уровне кот танцует, на каждом десятом меняет облик. Примерка и автопоказ не дают опыта.</p>
+<p>Под котом видно, сколько лайков осталось до следующей обновки. Один лайк даёт 1 XP, одна монета подарка даёт 20 XP. Прогресс общий. Лайки также будят кота и наносят урон боссу. Бегунок показывает наряд без начисления опыта. Обычное действие приносит 100 XP, победа в мини-игре даёт 250 XP. Уровень стоит 1000 XP. На каждом пятом уровне кот танцует, на каждом десятом меняет облик. Примерка и автопоказ не дают опыта.</p>
 </dialog>
 <dialog id="guide"><div class="head"><h2>Команды кота</h2><button id="close" class="square" aria-label="Закрыть" data-icon="close"></button></div>
 <p>Нажми на фразу для проверки или введи её без восклицательного знака. Регистр и «ё» не важны. В длинных командах кот прощает одну опечатку, если смысл однозначен.</p>
@@ -1727,11 +1733,8 @@ function record(){
  save('pet',stats);save('people',Object.fromEntries([...guests.entries()].filter(([n])=>['Кира','Макс','Лиса'].includes(n))))
 }
 // Строка прогресса обновляется независимо от очереди реплик.
-function danceGoal(){
- const lv=stats.lv;
- if(lv>=100)return null;
- const next=lv+5-lv%5;
- return {next,remaining:(next-lv)*1000-stats.xp,levelXP:1000-stats.xp}
+function outfitGoal(){
+ return stats.lv>=100?null:{left:1000-stats.xp,item:slotNames[stats.lv%10]}
 }
 function likeWord(n){
  const last=n%10;
@@ -1741,27 +1744,24 @@ function likeWord(n){
 let lastGoal='',hintTurn=0;
 const countLikes=n=>n+' '+likeWord(n);
 function updateGoal(){
- const boss=game?.type==='boss';
- const mode=away?'sleep':preview?'preview':boss&&(game.pre||game.t%14<7)?'battle':
-  bonus.some(b=>b.type==='dance')?'earned':stats.lv===100?'max':'dance';
+ const mode=away?'sleep':preview?'preview':stats.lv===100?'max':'outfit';
  const key=mode+'|'+stats.lv+'|'+stats.xp+'|'+wakeLikes+'|'+preview;
  if(lastGoal===key)return;
  lastGoal=key;
- const goal=danceGoal(),left=wakeGoal-wakeLikes;
+ const goal=outfitGoal(),left=wakeGoal-wakeLikes;
  let label,value;
  if(mode==='sleep'){value=left+' '+likeWord(left);label='До подъёма'}
  else if(mode==='preview'){label='Примерка';value='Ур. '+preview}
- else if(mode==='battle'){label='♥ 1 лайк';value='−1 HP босса'}
- else if(mode==='earned'){label='Танец';value=game?'после игры':'уже скоро!'}
- else if(!goal){label='Ур. 100 · Напиши';value='«Танец»'}
- else {label='До танца';value=countLikes(goal.remaining)}
+ else if(!goal){label='Ур. 100';value='Всё открыто!'}
+ else {label='До обновки';value=countLikes(goal.left)}
  $('goalLabel').textContent=label;$('goalValue').textContent=value;
- $('goalLine').classList.toggle('likes',mode==='sleep'||mode==='battle');
- $('goalLine').classList.toggle('near',mode==='dance'&&goal.remaining<=1000)
+ $('goalLine').classList.toggle('likes',mode==='sleep');
+ $('goalLine').classList.toggle('outfit',mode==='outfit');
+ $('goalLine').classList.toggle('near',mode==='outfit'&&goal.left<=100)
 }
 function xpMeters(l){
  const points=l===100?1000:preview?0:lim(stats.xp,0,1000);
- $('meter').style.width=$('miniFill').style.width=points/10+'%';
+ $('meter').style.width=$('outfitFill').style.width=$('miniFill').style.width=points/10+'%';
  $('miniXP').setAttribute('aria-valuenow',String(points));
  $('miniXP').setAttribute('aria-valuetext',l===100?'Максимальный уровень':preview?'Примерка':points+' из 1000 XP');
  $('xp').textContent=preview?'Опыт сохранён':stats.lv===100?'Максимум':stats.xp+' / 1000 XP';
@@ -1800,7 +1800,7 @@ function reward(points,viewer=false){
   xpMeters(finalLevel());updateGoal();save('pet',stats);
  }else{hud();record()}
  if(hintTurn&&oldLevel===stats.lv&&!game&&!active&&!away&&!preview){
-  const turn=hintTurn;setSpeech(progressHint(turn)[0]);hintTurn=turn
+  const turn=hintTurn,tip=progressHint(turn);if(tip){setSpeech(tip[0]);hintTurn=turn}
  }
 }
 function care(k){
@@ -2014,19 +2014,13 @@ function idleGesture(dt){
 }
 
 function progressHint(turn){
- const g=danceGoal(),lv=stats.lv;
+ const g=outfitGoal();
  if(turn===1||turn===5){
-  if(!g)return ['Уже 100-й уровень! Танцую по команде «Танец».',['Танец','Облик']];
-  return [turn===1?'На '+g.next+'-м уровне станцую! Ещё '+countLikes(g.remaining)+'.':
-   (g.next%10===0?'Танец и новый облик через ':'До танца ещё ')+countLikes(g.remaining)+'!',['Погладить','Покормить','Статус']]
- }
- if(turn===3||turn===7){
   if(!g)return ['Все облики открыты! Напиши «Облик».',['Облик','Танец']];
-  return [turn===3?'Ещё '+countLikes(g.levelXP)+' до ур. '+(lv+1)+'! Обновка — '+slotNames[lv%10]+'.':
-   'Ур. '+lv+' · '+stats.xp+' из 1000 XP. За монету подарка +20 XP!',['Погладить','Лапу','Статус']]
+  return ['Ещё '+countLikes(g.left)+' до ур. '+(stats.lv+1)+'! Обновка — '+g.item+'.',['Погладить','Лапу','Статус']]
  }
- if(turn===2)return [g?'1000 лайков — новый уровень и обновка для меня!':'В бою каждый лайк снимает 1 HP у босса!',['Команды','Статус']];
- if(turn===6)return [g?'Лайк даёт 1 XP, а в бою ещё и бьёт босса!':opts.sleepAfter?'Если я усну, меня разбудят '+wakeGoal+' лайков!':'Лайки бьют босса, а «Кусь» по мишени снимает 15% HP!',['Статус','Команды']];
+ if(turn===3)return ['В бою каждый лайк снимает 1 HP у босса!',['Команды','Статус']];
+ if(turn===7&&opts.sleepAfter)return ['Если я усну, меня разбудят '+wakeGoal+' лайков!',['Статус','Команды']];
  return null
 }
 function ambient(dt){
@@ -2036,7 +2030,7 @@ function ambient(dt){
  const turn=(++stillTime)%8;
  const tip=progressHint(turn);
  if(tip){message(tip[0]);hintTurn=turn;choices(tip[1]);return}
- if(turn===4||stillTime%16===0){
+ if(turn!==0||stillTime%16===0){
    const str=hint();message(str);const key=str.slice(str.indexOf('«')+1,-1);choices([key,'Команды','Дружба']);return
  }
  const act=choose('general|banter|wink|sneeze|knead|sleep');
