@@ -490,7 +490,7 @@ function play(type){
   if(current?.kind==="sleep") finish();
   wakeUp();
   const G={
-    boss:{icon:"🤖",cls:"boss",sec:90,need:pet.hp,title:"Злой пылесос! Лайкай и пиши «кусь» или 1"},
+    boss:{icon:"🤖",cls:"boss",sec:90,need:pet.hp,title:"Злой пылесос! Лайкай и пиши «кусь»"},
     fish:{icon:"🐠",cls:"swim",sec:30,need:1,title:"Золотая рыбка! Пиши «лови»"},
     fly:{icon:"🦋",cls:"flit",sec:40,need:100,title:"Охота на бабочку! Тапайте экран"},
     meteor:{icon:"☄️",cls:"flit",sec:25,need:0,title:"Звездопад! Пиши «желание»"}
@@ -546,7 +546,7 @@ handle=msg=>{
   if(event==="gift"&&game?.type==="boss") hit((data.diamondCount||1)*(data.repeatCount||1)*20+50,name,true);
   if(event==="chat"&&game){
     const c=data.comment||"";
-    if(game.type==="boss"&&(word(c,"кусь|кус|бей|бить")||/^\s*(1+|\++)\s*$/.test(c))){
+    if(game.type==="boss"&&word(c,"кусь")){
       if(Date.now()-(game.cd[name]||0)>1000){ game.cd[name]=Date.now(); wake(); hit(10,name); }
       return;
     }
@@ -567,7 +567,7 @@ addEventListener("keydown",e=>{
   const g={KeyQ:"boss",KeyW:"fish",KeyE:"fly",KeyR:"meteor"}[e.code];
   if(g) play(g);
   if(e.code==="KeyT") care(-60,-30);
-  if(e.code==="KeyY") handle({event:"chat",data:{nickname:"Тест",comment:game?.type==="fish"?"лови":"бей"}});
+  if(e.code==="KeyY") handle({event:"chat",data:{nickname:"Тест",comment:game?.type==="fish"?"лови":"кусь"}});
 });
 // ещё команды
 document.head.insertAdjacentHTML("beforeend",`<style>.paw .arms{display:inline}.paw .arm.l{display:none}.roll .moon{animation:roll 1.2s ease-in-out 2}@keyframes roll{to{transform:rotate(360deg)}}.play .moon{animation:hit .6s 6}</style>`);
@@ -914,7 +914,7 @@ setInterval(()=>{
 const SOON_SEC=10;      // за сколько секунд объявлять игру
 const DANCE_LEFT=500;   // за сколько лайков до танца предупреждать
 const announce={
-  boss:["🤖 Битва с боссом","Лайкайте и пишите «кусь» или 1"],
+  boss:["🤖 Битва с боссом","Лайкайте и пишите «кусь»"],
   fish:["🐠 Золотая рыбка","Приготовьтесь писать «лови»"],
   fly:["🦋 Охота на бабочку","Приготовьтесь тапать экран"],
   meteor:["☄️ Звездопад","Придумайте желание и напишите «желание»"],
@@ -1039,7 +1039,7 @@ if(WINTER){
   }
   // шапка Санты вместо шапок уровня; корона и бантик остаются
   setInterval(()=>{
-    const hat=$("#hat").textContent, own=hat==="👑"||hat==="🎀";
+    const hat=$("#hat").textContent, own=hat==="👑"||hat==="🎀"||wear?.id==="hat"; // подарочную шапку не прячем
     $(".santa").classList.toggle("off",own);
     body.toggle("santaon",!own&&!sleeping());
     $(".scarf").classList.toggle("off",$("#neck").textContent!=="");
