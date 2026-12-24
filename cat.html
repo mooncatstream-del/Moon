@@ -261,6 +261,11 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 @media(max-width:235px){.focus #shortLv{left:4%;font-size:clamp(12px,7vw,16px);padding-inline:.38em}.focus:not(.fighting) #petMini{width:52%;padding:4px;gap:2px 3px}}
 #actions button:disabled{cursor:default}
 #actions button:disabled small{font-size:11px;color:#e5d3ff;line-height:1.1}
+ 
+.focus #shortLv{width:39%;left:3%;padding:.18em .34em .28em;text-align:center;top:4px;font-variant-numeric:tabular-nums;font-size:clamp(11px,calc(var(--unit)*.063),22px)}
+.miniTrack{display:block;height:clamp(5px,calc(var(--unit)*.026),10px);border-radius:99px;background:#514567;margin-top:.12em;overflow:hidden}
+#miniFill{display:block;height:100%;background:linear-gradient(90deg,#ff946f,#ffeb87);border-radius:inherit;transition:width .2s}
+@media(prefers-reduced-motion:reduce){#miniFill{transition:none}}
 </style></head>
 <body class="focus">
 <header><div class="brand"><svg viewBox="-25 -25 50 50" aria-hidden="true"><path fill="#ffda7c" d="M7-23A23 23 0 1 0 22 8A20 20 0 0 1 7-23Z"/><path d="M-8 2L-9-10L-1-5Q3-6 7-4L15-9L14 2Q12 11 2 10Q-7 9-8 2" fill="#c5adff"/><circle cx="-2" cy="1" r="1.6" fill="#21173f"/><circle cx="8" cy="1" r="1.6" fill="#21173f"/><path fill="#ffdf8d" d="M16-23L18-17L23-15L18-13L16-7L14-13L9-15L14-17Z"/></svg><div>Moon Cat<small>Зимняя арена</small></div></div>
@@ -281,7 +286,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
     <div class="track"><i id="wakeFill"></i></div><b id="wakeLikes">0 / 200</b>
    </div>
   </div>
-  <div id="gameBar" hidden><span id="gameText"></span><div class="track"><i id="gFill"></i></div></div><span id="shortLv"></span><div id="petMini" role="img"><svg viewBox="0 0 20 15"><path fill="#ffb958" d="M1 3H19L15 13H5Z"/></svg><div class="track"><i id="foodMini"></i></div><b id="foodValue"></b><svg viewBox="0 0 20 18"><path d="M10 17C-10 4 6 -4 10 3C14 -4 30 4 10 17Z" fill="#69e1c2"/></svg><div class="track"><i id="moodMini"></i></div><b id="moodValue"></b></div><div id="talkBox"><div id="speech" role="status" aria-live="polite">Мяу! Ты на какой роли играешь?</div><div id="progress"></div></div>
+  <div id="gameBar" hidden><span id="gameText"></span><div class="track"><i id="gFill"></i></div></div><span id="shortLv"><span id="miniLevel"></span><span class="miniTrack" role="progressbar" aria-label="Опыт уровня" aria-valuemin="0" aria-valuemax="1000" id="miniXP"><i id="miniFill"></i></span></span><div id="petMini" role="img"><svg viewBox="0 0 20 15"><path fill="#ffb958" d="M1 3H19L15 13H5Z"/></svg><div class="track"><i id="foodMini"></i></div><b id="foodValue"></b><svg viewBox="0 0 20 18"><path d="M10 17C-10 4 6 -4 10 3C14 -4 30 4 10 17Z" fill="#69e1c2"/></svg><div class="track"><i id="moodMini"></i></div><b id="moodValue"></b></div><div id="talkBox"><div id="speech" role="status" aria-live="polite">Мяу! Ты на какой роли играешь?</div><div id="progress"></div></div>
  </div><div class="levels">
   <div class="row"><span id="level">Ур. 1</span><span id="accessory"></span><span id="xp"></span></div>
   <div class="track"><i id="meter"></i></div>
@@ -304,7 +309,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 <div id="liveCheck" hidden>Подключаюсь к TikFinity…</div>
 <dialog id="roster" aria-labelledby="rosterTitle"><div class="head"><h2 id="rosterTitle">Тренировка</h2><button class="square" aria-label="Закрыть" id="cancelRoster" data-icon="close"></button></div>
 <p>Выбери соперника. Тренировка не меняет сложность, опыт и кубки.</p>
-<div id="fighters"></div><p class="foot">В тренировке лайки имитируются. При атаке пиши «Щит», при появлении мишени — «Кусь». На каждую команду есть 4 секунды.</p></dialog>
+<div id="fighters"></div><p class="foot">В тренировке лайки имитируются. При атаке пиши «Щит», при появлении мишени — «Кусь». На каждую команду есть 19 секунд.</p></dialog>
 <dialog id="settings"><div class="head"><h2>Настройки кота</h2><button class="square" id="done" aria-label="Закрыть" data-icon="close"></button></div>
 <div class="linkBox"><div id="connection" role="status">Подключаюсь к TikFinity Desktop…</div>
 <p>Меняй громкость здесь и нажми «Проверить». Чтобы применить её на стриме, скопируй ссылку и замени адрес источника в TikTok LIVE Studio. Повторно загружать файл на GitHub не нужно.</p>
@@ -337,7 +342,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 </dialog>
 <dialog id="guide"><div class="head"><h2>Команды кота</h2><button id="close" class="square" aria-label="Закрыть" data-icon="close"></button></div>
 <p>Нажми на фразу для проверки или введи её без восклицательного знака. Регистр и «ё» не важны. В длинных командах кот прощает одну опечатку, если смысл однозначен.</p>
-<p class="note">Босс появляется сам. Бой длится 60 секунд. В эфире каждый лайк из TikFinity снимает 1 HP. Во время замаха напиши «Щит» за 4 секунды. Первый щит отражает атаку и снимает 5% здоровья босса. Когда появится мишень, напиши «Кусь». За 4 секунды сработает только первое сообщение, оно снимет 15% здоровья босса. За бой бывает до четырёх таких моментов.</p>
+<p class="note">Босс появляется сам. Бой длится до 2 минут 48 секунд. В эфире каждый лайк из TikFinity снимает 1 HP. Во время замаха напиши «Щит» за 19 секунд. Первый щит отражает атаку и снимает 5% здоровья босса. Когда появится мишень, напиши «Кусь». За 19 секунд сработает только первое сообщение, оно снимет 15% здоровья босса. За бой бывает до четырёх таких моментов.</p>
 <div id="samples"></div>
 <p class="note">Сменить зрителя можно над чатом. Для запоминания героя напиши «Мой мейн» и имя. В студии кот помнит трёх зрителей на этом устройстве. В режиме автопоказа он играет сам.</p>
 <p class="note">Клавиши 1–6 запускают действия. Стрелки листают страницы. F включает компактный вид, Esc возвращает панель. B меняет видимость луны.</p>
@@ -521,7 +526,10 @@ const pages=[
  ['offend','apology','praise','friends','secret','joke','luck','jump','sneeze','wakeup','banter','general']
 ];
 const allKeys=pages.flat();
-const gameText={boss:['Босс','Кусь','Лайки снимают HP','кусь',300,60],catch:['Золотая рыбка','Лови','Лови рыбку','лови',1,12],wing:['Бабочка','1 2 3','Найди узор','цветок',1,15],race:['Погоня','Манёвр','Выбери манёвр','санки',1,15],boxes:['Три коробки','1 2 3','Следи за рыбкой','1 2 3',1,16],meteor:['Звездопад','Желание','Загадай желание','желание',1,14]};
+const guardSeconds=19,critSeconds=19,guardDelay=.5,guardReaction=2.5;
+const critOffset=guardDelay+guardSeconds+guardReaction;
+const cycleSeconds=critOffset+critSeconds+1,cycleCount=4,battleSeconds=cycleCount*cycleSeconds;
+const gameText={boss:['Босс','Кусь','Лайки снимают HP','кусь',300,battleSeconds],catch:['Золотая рыбка','Лови','Лови рыбку','лови',1,12],wing:['Бабочка','1 2 3','Найди узор','цветок',1,15],race:['Погоня','Манёвр','Выбери манёвр','санки',1,15],boxes:['Три коробки','1 2 3','Следи за рыбкой','1 2 3',1,16],meteor:['Звездопад','Желание','Загадай желание','желание',1,14]};
 
 
 // Арена. Границы сложности, реплики и графика противников.
@@ -1179,7 +1187,7 @@ const isBite=txt=>{
   const s=plain(txt);
   return s==='кусь'||s==='куся'||s==='кусьь'||s==='кусььь'||s==='кус'||s==='кусь кусь'
 };
-const critSpans=[7,22,37,52],critSeconds=4;
+const critSpans=Array.from({length:cycleCount},(_,i)=>i*cycleSeconds+critOffset);
 function critState(g){
  const i=critSpans.findIndex(a=>g.t>=a&&g.t<a+critSeconds);
  const next=critSpans.find(a=>a>g.t);
@@ -1196,7 +1204,7 @@ function setupBoss(g,practice){
   ranked:!training&&!preview&&!g.auto,adaptive:!+opts.difficulty,simulated:0,autoHit:.8,
   critAnim:0,out:0,ending:'',shield:-1,resolved:-1,cheers:-1});
 }
-// Одна атака за цикл. Четыре секунды на щит, затем реакция и мишень.
+// Одна атака за цикл. 19 секунд на щит, затем реакция и мишень.
 const defenseLines=[
  ['Бантик цел!','Ой! Меня упаковали!'],
  ['Усы на месте!','А-а-а! Меня затягивает!'],
@@ -1204,11 +1212,11 @@ const defenseLines=[
  ['Звёзды пойманы!','Ух, голова кругом!'],
  ['Лапки в тепле!','Бр-р-р! Лапки замёрзли!']
 ];
-const guardSeconds=4;
+
 function guardState(g){
- const cycle=Math.floor(g.t/15),p=g.t%15-.5;
+ const cycle=Math.floor(g.t/cycleSeconds),p=g.t%cycleSeconds-guardDelay;
  const impact=p-guardSeconds,blocked=g.shield===cycle;
- return {cycle,p,impact,blocked,asking:p>=0&&impact<0,reaction:impact>=0&&impact<2.5,
+ return {cycle,p,impact,blocked,asking:p>=0&&impact<0,reaction:impact>=0&&impact<guardReaction,
   left:Math.ceil(-impact)}
 }
 function guardBoss(g,who){
@@ -1238,7 +1246,7 @@ function battleHUD(g){
  :a.reaction?(a.blocked?defenseLines[g.foe][0]+' '+g.praise+' −'+g.counter+' HP':defenseLines[g.foe][1])
  :open?'Мишень! Пиши «Кусь» · '+Math.ceil(c.left)+' с'
  :g.critAnim>0?'КРИТ! −'+g.critDamage+' HP · '+g.attacker
- :c.next!==null?'Ставь лайки! Атака через '+Math.ceil((a.p<0?0:15)-a.p)+' с':'Ещё немного! Добиваем лайками!';
+ :c.next!==null?'Ставь лайки! Атака через '+Math.ceil((a.p<0?0:cycleSeconds)-a.p)+' с':'Ещё немного! Добиваем лайками!';
  setSpeech(s);
  const bar=g.name+'  ·  '+hp+'/'+g.target+' HP  ·  '+sec+' с';
  if($('gameText').textContent!==bar)$('gameText').textContent=bar;
@@ -1291,11 +1299,11 @@ function bossLoop(g,dt){
   if(!guard.blocked)playClip(foeSounds[g.foe],.93)
  }
  resolveStrike(g);if(g.ending)return;
- if(g.auto&&critState(g).ready&&g.t%15>=8.2)hitBoss(0,true,'Кира');
+ if(g.auto&&critState(g).ready&&g.t%cycleSeconds>=critOffset+1.2)hitBoss(0,true,'Кира');
  // На стриме урон от лайков приходит только из TikFinity.
  if((g.training||g.auto)&&!g.ending&&g.t>=g.autoHit){
   g.autoHit=g.t+.48;
-  const sent=Math.floor(g.t*g.target*(g.auto ? .055 : .0118));
+  const sent=Math.floor(g.t/g.duration*g.target*(g.auto ? 3.3 : .708));
   const amount=sent-g.simulated;g.simulated=sent;
   if(amount>0)hitBoss(amount)
  }
@@ -1348,7 +1356,7 @@ function arenaKit(i){
 function windup(g){
  const a=guardState(g),p=a.impact+1.55;
  const power=lim((p-1.1)/.89);
- return {p,charge:ease(a.p/3.55)*(1-ease((p-1.1)/.34)),strike:Math.sin(pi*power),power,recover:arc((p-1.85)/.75)}
+ return {p,charge:ease(a.p/(guardSeconds-.45))*(1-ease((p-1.1)/.34)),strike:Math.sin(pi*power),power,recover:arc((p-1.85)/.75)}
 }
 function bossMotion(f,g){
  const t=g.t,i=g.foe,win=g.ending==='won',lost=g.ending==='lost',out=g.out||0;
@@ -1711,8 +1719,11 @@ function record(){
 function hud(){
  const l=finalLevel(),caption='Ур. '+l;
  $('level').textContent=(preview?'Примерка · ':'')+caption;
- $('shortLv').textContent=preview?'Ур. '+l+' ✧':caption;
- $('meter').style.width=(l===100?100:preview?0:stats.xp/10)+'%';
+ $('miniLevel').textContent=preview?'Ур. '+l+' ✧':caption;
+ const points=l===100?1000:preview?0:lim(stats.xp,0,1000);
+ $('meter').style.width=$('miniFill').style.width=points/10+'%';
+ $('miniXP').setAttribute('aria-valuenow',String(points));
+ $('miniXP').setAttribute('aria-valuetext',l===100?'Максимальный уровень':preview?'Примерка':points+' из 1000 XP');
  $('accessory').textContent=skins[skin][0]+' · '+piece(l);
  $('xp').textContent=preview?'Опыт сохранён':stats.lv===100?'Максимум':stats.xp+' / 1000 XP';
  $('lvSlider').value=l;$('restore').disabled=!preview;
