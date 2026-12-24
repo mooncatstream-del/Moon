@@ -60,10 +60,10 @@ h1,h2,p{margin:0}h2{font-size:23px;letter-spacing:-.55px}
 #modes button[aria-pressed=true]{background:#413665;box-shadow:0 1px 4px #110e22;color:#f7efff}
 #actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
 #actions button{position:relative;min-height:100px;flex-direction:column;gap:6px;background:#2c2846;border-color:#ffffff0e;border-radius:17px;padding:12px 2px 11px;font-size:clamp(13px,1.4vw,15px);text-wrap:balance}
-#actions button:hover{background:#393456;border-color:#b99bff77}
+#actions button:enabled:hover{background:#393456;border-color:#b99bff77}
 #actions button[aria-pressed=true]{color:var(--yellow);border-color:var(--yellow);background:#453548}
 #actions button svg{height:46px;width:56px;overflow:visible;transition:transform .24s}
-#actions button:hover svg{transform:translateY(-3px) rotate(-6deg) scale(1.06)}
+#actions button:enabled:hover svg{transform:translateY(-3px) rotate(-6deg) scale(1.06)}
 #actions kbd{position:absolute;top:5px;left:9px;font:700 12px Moon;color:#b1a9cd99}
 #actions button[aria-pressed=true] kbd{color:#ffde96}
 .controls{display:flex;flex-direction:column;flex:1}
@@ -143,7 +143,7 @@ body.focus{display:block;background:transparent;padding:0;overflow:hidden;width:
 .focus #talkBox{min-height:0;flex:none;padding:0 5px 7px;margin-top:0}
 .focus #speech{min-height:0;border-radius:17px;font-size:var(--bubble-size);max-width:100%;padding:.46em .55em;box-shadow:0 2px 4px #0b071b88;background:#211a39;color:#fff;line-height:1.18;text-wrap:balance;display:block;border:2px solid #c6b3ff}
 .focus #speech:before{width:14px;height:14px;top:-8px;left:calc(50% - 7px);border-radius:3px;border-top:inherit;border-left:inherit;box-sizing:border-box}
-.focus #shortLv{display:block;position:absolute;top:4px;left:5px;font-size:var(--badge-size);line-height:1.2;white-space:nowrap;border-radius:14px;padding:.26em .52em;color:#ffe496;background:#211a39;border:2px solid #ffda85;box-shadow:0 2px 4px #120d2855}
+.focus #shortLv{display:block;position:absolute;top:10px;left:clamp(10px,7%,26px);font-size:var(--badge-size);line-height:1.2;white-space:nowrap;border-radius:14px;padding:.26em .52em;color:#ffe496;background:#211a39;border:2px solid #ffda85;box-shadow:0 2px 4px #120d2855}
 .focus #gameBar{font-size:var(--meter-size);top:2px;left:2%;width:96%;padding:4px 6px}
 .focus #gameBar:not([hidden])~#shortLv,.focus #gameBar:not([hidden])~#petMini{visibility:hidden}
 .focus #speech:empty{visibility:hidden}
@@ -201,7 +201,7 @@ body.focus.fighting #speech{font-size:var(--bubble-size)}
 #lifeBars .track,#petMini .track{margin:0}
 #foodBar,#foodMini{background:#ffb958}
 #moodBar,#moodMini{background:#69e1c2}
-#lifeBars .low,#petMini .low{background:#ff647c}
+#lifeBars .track i.low,#petMini .track i.low{background:#ff647c}
 #petMini{display:none}
 .focus:not(.fighting) #petMini{position:absolute;top:4px;right:5px;display:grid;gap:3px 5px;grid-template-columns:1.24em minmax(0,1fr) auto;align-items:center;width:49%;padding:5px 7px;background:#211a39;border-radius:14px;border:1.5px solid #c6b3ff;font-size:var(--meter-size);line-height:1.08;box-shadow:0 2px 4px #120d2855}
 #petMini svg{display:block;width:1.24em;height:1.03em}
@@ -257,8 +257,10 @@ body.focus.fighting #speech.vulnerable{border-color:#ffcc75;color:white}
 body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b88}
 #petMini b{font-weight:inherit;font-variant-numeric:tabular-nums;text-align:right;min-width:2.58em}
 #foodValue{color:#ffce84}#moodValue{color:#87f6d7}
-#petMini b.low{color:#ff96a8}
-@media(max-width:235px){.focus:not(.fighting) #petMini{width:52%;padding:4px;gap:2px 3px}}
+#petMini b.low{color:#ffb6bf;background:transparent}
+@media(max-width:235px){.focus #shortLv{left:4%;font-size:clamp(12px,7vw,16px);padding-inline:.38em}.focus:not(.fighting) #petMini{width:52%;padding:4px;gap:2px 3px}}
+#actions button:disabled{cursor:default}
+#actions button:disabled small{font-size:11px;color:#e5d3ff;line-height:1.1}
 </style></head>
 <body class="focus">
 <header><div class="brand"><svg viewBox="-25 -25 50 50" aria-hidden="true"><path fill="#ffda7c" d="M7-23A23 23 0 1 0 22 8A20 20 0 0 1 7-23Z"/><path d="M-8 2L-9-10L-1-5Q3-6 7-4L15-9L14 2Q12 11 2 10Q-7 9-8 2" fill="#c5adff"/><circle cx="-2" cy="1" r="1.6" fill="#21173f"/><circle cx="8" cy="1" r="1.6" fill="#21173f"/><path fill="#ffdf8d" d="M16-23L18-17L23-15L18-13L16-7L14-13L9-15L14-17Z"/></svg><div>Moon Cat<small>Зимняя арена</small></div></div>
@@ -323,7 +325,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 <label>Топ дарителей<input id="showTop" type="checkbox"></label>
 <p>Имя лидера и сумма монет появятся после первого подарка. Счёт ведётся с открытия виджета. Переподключение к TikFinity его не сбрасывает.</p>
 <label>Боссы и мини-игры по таймеру<input id="games" type="checkbox"></label>
-<p>Первое предупреждение через минуту. Затем каждые три минуты чередуются мини-игра и босс. Таймер на панели показывает время до предупреждения о боссе.</p><label>Сложность<select id="difficulty"><option value="0">Автоподбор</option><option value="160">160 HP</option><option value="300">300 HP</option><option value="560">560 HP</option><option value="900">900 HP</option><option value="1500">1500 HP</option><option value="3000">3000 HP</option></select></label>
+<p>Зрители не могут вызвать событие командой. Первое предупреждение через минуту. Затем каждые три минуты чередуются мини-игра и босс. Таймер на панели показывает время до предупреждения о боссе.</p><label>Сложность<select id="difficulty"><option value="0">Автоподбор</option><option value="160">160 HP</option><option value="300">300 HP</option><option value="560">560 HP</option><option value="900">900 HP</option><option value="1500">1500 HP</option><option value="3000">3000 HP</option></select></label>
 <p>Автоподбор начинается с 300 HP. После победы здоровье следующего босса растёт на 40%, после поражения падает на 40%. Пределы от 100 до 3000 HP. При фиксированной сложности серия стоит на паузе.</p>
 <label>Время до игры<select id="pre"><option value="10">10 секунд</option><option value="5">5 секунд</option><option value="3">3 секунды</option><option value="0">Без отсчёта</option></select></label>
 <div class="examples"><button class="chip" id="small">Только кот</button></div>
@@ -339,7 +341,7 @@ body.focus.fighting #speech:is(.guard,.vulnerable){box-shadow:0 2px 4px #0b071b8
 <div id="samples"></div>
 <p class="note">Сменить зрителя можно над чатом. Для запоминания героя напиши «Мой мейн» и имя. В студии кот помнит трёх зрителей на этом устройстве. В режиме автопоказа он играет сам.</p>
 <p class="note">Клавиши 1–6 запускают действия. Стрелки листают страницы. F включает компактный вид, Esc возвращает панель. B меняет видимость луны.</p>
-<p class="note">Для чата и лайков запусти TikFinity Desktop на этом компьютере и подключи его к эфиру. Имитация лайков работает только в тренировке и автопоказе. Эффекты, голос, уровень и сложность доступны в настройках. Босса нельзя вызвать сообщением. Для пробного боя есть кнопка «Тренировка».</p>
+<p class="note">Для чата и лайков запусти TikFinity Desktop на этом компьютере и подключи его к эфиру. Имитация лайков работает только в тренировке и автопоказе. Эффекты, голос, уровень и сложность доступны в настройках. Боссы и мини-игры в эфире запускаются только по таймеру. Когда игра начнётся, следуй подсказкам в облачке. Для пробного боя есть кнопка «Тренировка».</p>
 </dialog>
 <script>
 'use strict';
@@ -868,11 +870,30 @@ function choose(line){
  return b.prev=b.list.pop()
 }
 const guests=new Map();
-function profile(n){if(!guests.has(n))guests.set(n,{name:n,role:'',step:'role',times:0,meals:0,photos:0,last:'',visits:0});return guests.get(n)}
+// Ник нужен для реплик. Профиль и голос в мини-играх привязаны к аккаунту.
+const viewerKey=who=>who?.key??who;
+const viewerName=who=>who?.name??who;
+const shortName=(name,limit)=>Array.from(name).slice(0,limit).join('');
+function chatViewer(d){
+ const user=d.user||{};
+ const clean=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim():'';
+ const nick=clean(d.nickname)||clean(user.nickname)||clean(d.nickName)||clean(user.nickName)||clean(d.displayName)||clean(user.displayName);
+ const handle=clean(d.uniqueId)||clean(user.uniqueId);
+ const uid=d.userId||user.userId||user.id;
+ const key=uid&&String(uid)!=='0'?'id:'+uid:handle?'@'+handle:'nick:'+nick;
+ return {key:'live:'+key,name:shortName(nick||handle||'Зритель',32)}
+}
+function profile(who){
+ const key=viewerKey(who),name=viewerName(who);
+ if(!guests.has(key))guests.set(key,{name,role:'',step:'role',times:0,meals:0,photos:0,last:'',visits:0});
+ const guest=guests.get(key);
+ guest.name=name;
+ return guest
+}
 const options=['Танк','Маг','Стрелок','Лесник','Саппорт'];
 const roles=[
  ['танк','танке танк танком роум роуме роумер танчу','Ты из тех, кто врывается, или фоткаешь из куста?',['Фоткаю','Врываюсь']],
- ['маг','маг магом маге мид миде мидер','Мид твой. Что научишь меня кастовать?',['Метеор','Снежок']],
+ ['маг','маг магом маге мид миде мидер','Мид твой. Что научишь меня кастовать?',['Лазер','Снежок']],
  ['стрелок','стрелок стрелке стрелком голда голде голд адк мм','Линия золота твоя. Кого взять в роум?',['Кота','Танка с камерой']],
  ['лесник','лесник леснике лесником лес лесу джангл джанглер джунгли','Пока ты фармишь, мне что охранять?',['Синий бафф','Красный бафф']],
  ['саппорт','саппорт саппортом саппорте сапорт сапп хил хилер поддержка поддержке','Меня задело ультой. Как лечим?',['Обнять','Рыбкой']],
@@ -887,9 +908,9 @@ function result(type,lines,next=[]){
  const cues=[[0,lines[0]]];for(let i=1;i<lines.length;i+=2)cues.push([lines[i],lines[i+1]]);
  return {type,cues,next}
 }
-function respond(input,n,direct=''){
- const user=profile(n),s=plain(input),tokens=new Set(s.split(' ')),has=str=>str.split(' ').some(w=>tokens.has(w)),is=str=>s.includes(str);
- const say=(line,next=[],type='talk')=>result(type,[choose(line).replaceAll('{n}',n)],next);
+function respond(input,who,direct=''){
+ const user=profile(who),n=user.name,s=plain(input),tokens=new Set(s.split(' ')),has=str=>str.split(' ').some(w=>tokens.has(w)),is=str=>s.includes(str);
+ const say=(line,next=[],type='talk')=>result(type,[choose(line).replaceAll('{n}',()=>n)],next);
  user.times++;
  if(!direct){
    if(is('мой мейн ')||is('мой мэйн ')||is('я мейню ')){
@@ -911,17 +932,17 @@ function respond(input,n,direct=''){
    if(is('моя команда')||has('роль роли')||is('кем играешь')){user.step='role';return say('Я на подстраховке. А ты какую роль берёшь?',options)}
    if(has('команды команда помощь умеешь help'))return say('Могу фоткать из куста, искать лазер или играть с клубком. Выбирай!',['В кусты','Лазер','Клубок']);
    if(has('шутка пошути анекдот шутку мем'))return say('Что я делаю на миде? Мешаю. Но по центру.|Я тоже был лесником. Потом мне показали лазер.|Проверил три куста. В четвёртом открыл фотостудию.|Кто сказал, что у кота девять жизней? Я за одну катку потратил десять.',['Ещё шутку','В кусты'],'wink');
-   if(has('секрет'))return say('Мой самый страшный враг живёт в шкафу. И у него шланг.|Это я вчера нажал «начать матч». Хвостом.',['Погоня','Секрет'],'wink');
-   if(has('предсказание предскажи прогноз гадание'))return say('Вижу звезду. А за ней ещё одну. Протри экран, это пыль.|Сегодня тебе попадётся танк, который выйдет из куста.|Звёзды советуют проверить миникарту.|Вижу прекрасную катку. Начнётся она сразу после перекуса.',['Покормить','Звездопад'],'meteor');
+   if(has('секрет'))return say('Мой самый страшный враг живёт в шкафу. И у него шланг.|Это я вчера нажал «начать матч». Хвостом.',['Кувырок','Секрет'],'wink');
+   if(has('предсказание предскажи прогноз гадание'))return say('Вижу звезду. А за ней ещё одну. Протри экран, это пыль.|Сегодня тебе попадётся танк, который выйдет из куста.|Звёзды советуют проверить миникарту.|Вижу прекрасную катку. Начнётся она сразу после перекуса.',['Покормить','Секрет'],'luck');
    if(has('спасибо спасибки благодарю дякую'))return say('Мур! Для своих всегда пожалуйста.|Рассчитаемся почёсыванием за ухом?',['Погладить','Лапу'],'wink');
    if(is('тебя зовут')||is('ты кто')||is('кто ты'))return say('Я Moon Cat. По будням кот, по выходным военный фотограф.',['Фото','Секрет'],'hello');
    if(has('лапу лапа пять'))return say('Держи лапу, {n}!|Дай пять! Ой, у меня четыре…',['Погладить','Обнять'],'hello');
    if(has('пока прощай ухожу'))return say('Пока, {n}! Удачи в катках.',['Вернулся'],'hello');
-   if(user.step==='боец'&&has('да нет')){user.step='';return has('да')?say('Я вернулся. Подмога в виде кота устроит?',['Погоня','Лапу'],'hello'):say('Отходим в коробку. Там безопасно.',['Обнять','Клубок'],'box')}
+   if(user.step==='боец'&&has('да нет')){user.step='';return has('да')?say('Я вернулся. Подмога в виде кота устроит?',['Кувырок','Лапу'],'hello'):say('Отходим в коробку. Там безопасно.',['Обнять','Клубок'],'box')}
    if(is('синий бафф'))return say('Синий под охраной. Правда, он оказался клубком.',['Клубок','Победа'],'play');
    if(is('красный бафф'))return say('Эй! Красный двигается. Поймаю за секунду!',['Лазер','Победа'],'laser');
    if(is('с камерой'))direct='bush';
-   else if(user.step==='стрелок'&&has('кота котика'))return say('Я в роуме! Ты фармишь, я шиплю на лесника.',['Погоня','Победа'],'hello');
+   else if(user.step==='стрелок'&&has('кота котика'))return say('Я в роуме! Ты фармишь, я шиплю на лесника.',['Кувырок','Победа'],'hello');
    else{
      const r=roles.find(r=>has(r[1]));
      if(r){user.role=user.step=r[0];return say(r[2],r[3])}
@@ -931,10 +952,10 @@ function respond(input,n,direct=''){
  if(!type){
    if(has('мяу мяяяу мяяу мр мур кот котик киса meow кис')||/мя+у+|мур+/.test(s))return say(user.role?'Мур, {n}! Как там мой '+user.role+'?':'Кот на связи, {n}! Как сыграли?', ['Победа','Проиграли','Знакомство'],'hello');
    if(s.includes('ранг'))return say('Мифический лежебока. До славы осталось два дневных сна.',['Спать','Победа']);
-   if(has('еще повтор снова'))return user.last?respond('',n,user.last):say('Что повторим?',['В кусты','Кувырок']);
+   if(has('еще повтор снова'))return user.last&&!gameText[user.last]?respond('',who,user.last):say('Что повторим?',['В кусты','Кувырок']);
    return say('Мур? Я пока понимаю короткие команды. Может, покажу фокус?|Я понял только «мяу». Попробуй выбрать одну из подсказок.',['Секрет','Моя команда','Кувырок'])
  }
- let lines=stories[type].map(v=>typeof v==='string'?choose(v).replaceAll('{n}',n):v), next=['Погладить','В кусты','Пошути'];
+ let lines=stories[type].map(v=>typeof v==='string'?choose(v).replaceAll('{n}',()=>n):v), next=['Погладить','В кусты','Пошути'];
  switch(type){
  case 'hello':
    user.visits++;if(user.role){lines=[n+', мой '+user.role+'! Как катка?'];next=['Победа','Проиграли','Моя команда']}else next=options;break;
@@ -1032,20 +1053,22 @@ function parseText(text){
  }
  return {word:s}
 }
-const hintTopics=['Кто я?','Как дела?','Мой мейн Луна','Кто мой мейн?','Я на танке','Лесник','Маг','Стрелок','Саппорт','Боец','Лапу','Мяу','Грустно','Статус','Ещё','Команды'];
-const hintPool=[...allKeys.filter(k=>k!=='boss').map(k=>acts[k][0]),...hintTopics];
+const hintTopics=['Кто я?','Как дела?','Мой мейн Луна','Кто мой мейн?','Танк','Лесник','Маг','Стрелок','Саппорт','Боец','Лапу','Мяу','Грустно','Статус','Ещё'];
+// Игры запускает расписание. Слова для участия работают только в активной игре.
+const chatActions=allKeys.filter(k=>!gameText[k]);
+const hintPool=[...chatActions.map(k=>acts[k][0]),...hintTopics];
 let hintBag=[];
 function hint(){if(!hintBag.length)hintBag=[...hintPool].sort(()=>Math.random()-.5);return 'Напиши «'+hintBag.pop()+'»'}
 const countSeen={};
-function jobFor(input,n,direct='',practice=false){
- const p=profile(n),parsed=direct?{key:direct,word:input}:parseText(input),s=parsed.word;
+function jobFor(input,who,direct='',practice=false,parsed=direct?{key:direct,word:input}:parseText(input)){
+ const p=profile(who),s=parsed.word;
  let k=parsed.key==='dialog'?'':parsed.key;
- if(!direct&&s==='еще'&&p.last)k=p.last;
+ if(!direct&&s==='еще'&&p.last&&!gameText[p.last])k=p.last;
  const out=(type,words,next=[])=>result(type,words,next);
  p.bond=p.bond||0;
  let j;
- if((s==='щит'||s==='защита')&&!direct)j=out('talk',['Пиши «Щит», когда босс замахнётся!'],['Мышка','Погладить']);
- else if(s==='кусь'&&!direct)j=out('talk',['«Кусь» сработает, когда у босса загорится мишень.'],['Мышка','Погладить']);
+ if((s==='щит'||s==='защита')&&!direct)j=out('talk',['Пиши «Щит», когда босс замахнётся!'],['Клубок','Погладить']);
+ else if(s==='кусь'&&!direct)j=out('talk',['«Кусь» сработает, когда у босса загорится мишень.'],['Клубок','Погладить']);
  else if(['команды','помощь','что умеешь'].includes(s)){j=out('talk',[hint()],['Пошути','Гирлянда','Дружба'])}
  else if(s==='статус')j=out('talk',['Сытость '+stats.food+'% · настроение '+stats.mood+'% · кубки '+stats.cups],['Покормить','Погладить','Дружба']);
  else if(s==='уровень'||s==='лвл'||s==='прогресс')j=out('levelup',['Уровень '+stats.lv+' · '+(stats.lv===100?'Максимум!':(1000-stats.xp)+' опыта до обновки')],['Облик','Дружба']);
@@ -1055,7 +1078,7 @@ function jobFor(input,n,direct='',practice=false){
   const lines=stories[k].map(x=>typeof x==='string'?choose(x):x);
   let next=['Ещё','Секрет','Про моблу'];
   if(paired[k]){const a=paired[k],index=Number(choose(a.map((_,i)=>i).join('|')));lines.splice(0,lines.length,a[index][0],2.24,a[index][1]);if(k==='general')next=['Хорошо','Устал','Ещё']}
-  if(k==='friends'){lines[0]=n+', дружба '+p.bond+' из 100. '+(p.bond>=75?'Свои лапы!':p.bond>=30?'Напарники!':'Давай познакомимся!');next=['Погладить','Похвалить','Обнять']}
+  if(k==='friends'){lines[0]=p.name+', дружба '+p.bond+' из 100. '+(p.bond>=75?'Свои лапы!':p.bond>=30?'Напарники!':'Давай познакомимся!');next=['Погладить','Похвалить','Обнять']}
   if(k==='offend'){if(!practice)p.upset=true;next=['Извиниться','Похвалить']}
   if(k==='apology'){if(!practice)p.upset=false;next=['Обнять','Дружба']}
   if(k==='study')next=['Дуэль','Маскировка','Про моблу'];
@@ -1064,13 +1087,13 @@ function jobFor(input,n,direct='',practice=false){
   if(k==='praise')next=['Дружба','Дай пять'];
   if(k==='cocoa')next=['Как дела?','Устал','Болтай'];
   j=out(k,lines,next);
- }else j=respond(s,n,k||'');
+ }else j=respond(s,who,k||'');
  if(!practice){
    if(p.upset&&['pet','love'].includes(j.type))j=out('offend',['Я ещё дуюсь. Скажи «прости»?'],['Извиниться']);
    if(['apology','praise','heal','pet','feed','love','brush','knead','scarf','wash','play'].includes(j.type))p.bond=Math.min(100,p.bond+4);
    if(j.type==='offend'&&k==='offend')p.bond=Math.max(0,p.bond-2);
  }
- if(acts[j.type])p.last=j.type;
+ if(acts[j.type]&&!gameText[j.type])p.last=j.type;
  j.fixed=parsed.fixed;j.variant=countSeen[j.type]||0;countSeen[j.type]=j.variant+1;
  if(j.type==='secret'&&p.photos&&j.variant%2)j.cues=[[0,'Я всё ещё храню наш снимок.'],[2.15,'Тот самый. Где у танка из куста торчат усы.']];
  return j
@@ -1192,7 +1215,7 @@ function guardBoss(g,who){
  if(g.pre||g.ending||g.t>=g.duration)return false;
  const a=guardState(g);
  if(!a.asking||a.blocked)return false;
- g.shield=a.cycle;g.savior=String(who).slice(0,14);
+ g.shield=a.cycle;g.savior=shortName(viewerName(who),14);
  playClip('aegis',.96);battleHUD(g);return true
 }
 function resolveStrike(g){
@@ -1244,7 +1267,7 @@ function hitBoss(n,crit=false,who='Команда'){
  const g=game;if(!g||g.type!=='boss'||g.pre||g.ending||g.t>=g.duration)return false;
  if(crit){
   const c=critState(g);if(!c.ready)return false;
-  g.used.add(c.i);g.attacker=String(who).slice(0,13);
+  g.used.add(c.i);g.attacker=shortName(viewerName(who),13);
   g.critDamage=Math.round(.15*g.target);n=g.critDamage;g.critAnim=1;
   playClip('prize',.96)
  }else{
@@ -1551,12 +1574,13 @@ function initPuzzle(g){
  g.right=g.type==='wing'?g.arr.indexOf(g.kind):g.kind;
  g.votes=new Map();g.reveal=false;g.pick=-1;g.voteAt=2;g.closeAt=12;g.duration=14.8
 }
-function oneAnswer(g,v,name){
- if(g.t<g.voteAt||g.t>=g.closeAt||g.votes.has(name))return false;
+function oneAnswer(g,v,who){
+ const key=viewerKey(who),name=viewerName(who);
+ if(g.t<g.voteAt||g.t>=g.closeAt||g.votes.has(key))return false;
  const row=g.type==='wing'?[['слева','левый'],['центр','посередине','середина'],['справа','правый']]:runOptions;
  const n=/^[123]$/.test(v)?+v-1:row.findIndex(a=>a.includes(v)||a.some(txt=>oneTypo(v,txt)));
  if(n===-1)return false;
- g.votes.set(name,n);
+ g.votes.set(key,n);
  $('echo').textContent=name+' · '+(g.type==='wing'?'цветок '+(n+1):races[n])+' · принято';
  if(g.votes.size===3||g.auto)g.closeAt=Math.min(g.closeAt,g.t+.4);
  return true
@@ -1812,10 +1836,9 @@ function gameEnd(won){
   if(won){stats.cups++;reward(250)}
   record();hud()
  }
- const msg=(won?win:fail)[g.type],job=result(won?'win':'loss',[msg,2.6,won?'Ура! Давай пять!':'Попробуем ещё раз?'],[acts[g.type][0],'Лапу','Танец']);
+ const msg=(won?win:fail)[g.type],job=result(won?'win':'loss',[msg,2.6,won?'Ура! Давай пять!':'Попробуем ещё раз?'],['Погладить','Лапу','Танец']);
  job.variant=1;
  if(g.type==='boss'){
-  job.next=['Погладить','Лапу','Танец'];
   if(g.training)job.cues[1][1]='Тренировка окончена!';
   else if(g.ranked&&g.adaptive)job.cues[1][1]='Дальше '+foes[tier(stats.arenaHP)].title+' · '+stats.arenaHP+' HP'
  }
@@ -1962,7 +1985,7 @@ function updateArena(){
 
 // Панель настройки и тренировки.
 const $=id=>document.getElementById(id);
-const keys=allKeys,groups=['Сценки','События','Забота','Характер'];
+const groups=['Сценки','События','Забота','Характер'];
 const icons={settings:'M3 6H9M13 6H21M3 12H14M18 12H21M3 18H6M10 18H21M9 4V8M14 10V14M10 16V20',prev:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',book:'M12 6Q7 2 2 5V20Q7 17 12 20Q17 17 22 20V5Q17 2 12 6V20',play:'M7 4L20 12L7 20Z',stop:'M5 5H19V19H5Z',expand:'M8 4H4V8M16 4H20V8M20 16V20H16M4 16V20H8',shrink:'M4 8H8V4M16 4V8H20M20 16H16V20M8 20V16H4',send:'M3 11L21 3L14 21L11 13L3 11ZM11 13L21 3',close:'M6 6L18 18M18 6L6 18',chat:'M9 18H7L2 21V9Q2 4 7 4H17Q22 4 22 9V13Q22 18 17 18ZM7 11H7.2M12 11H12.2M17 11H17.2',spark:'M10 5Q11 13 18 14Q11 15 10 22Q9 15 2 14Q9 13 10 5ZM19 1V9M15 5H23',shuffle:'M3 6H5Q9 6 12 12Q15 18 19 18H22M18 14L22 18L18 22M3 18H5Q8 18 9 15M15 8Q16 6 19 6H22M18 2L22 6L18 10'};
 const icon=k=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="'+(['play','stop'].includes(k)?'currentColor':'none')+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(e=>{e.innerHTML=icon(e.dataset.icon);e.style.display='flex'});
@@ -2024,7 +2047,11 @@ function controls(m,p=0){
  mode=m;pageNum=p;tag('modes',m);$('actions').replaceChildren();$('pg').textContent=(p+1)+' / 2';
  pages[m].slice(p*6,p*6+6).forEach((k,i)=>{
   const [label,,symbol]=acts[k],title=k==='boss'?'Тренировка':label;const b=button('actions','<kbd aria-hidden="true">'+(i+1)+'</kbd>'+(k==='boss'?portraitFoe(1,'actionboss'):mini(symbol))+'<span>'+title+'</span>',()=>{if(game)gameStop();run(title,k)});
-  b.title=k==='boss'?'Тренировочный бой без наград':'Напиши «'+title+'» · клавиша '+(i+1);pressed(b,k===(game?.type||active?.type))
+  if(sideEvents.includes(k)){
+   b.disabled=true;b.title='Мини-игра начнётся по таймеру';
+   b.innerHTML='<small>По таймеру</small>'+mini(symbol)+'<span>'+label+'</span>'
+  }else b.title=k==='boss'?'Тренировочный бой без наград':'Напиши «'+title+'» · клавиша '+(i+1);
+  pressed(b,k===(game?.type||active?.type))
  })
 }
 function stopPreviewAuto(cycle){if(!cycle&&auto)autoSet(false)}
@@ -2051,12 +2078,14 @@ function run(txt,direct='',n=$('guest').value){
  if(direct==='boss'){$('roster').showModal();return}
  if(!direct&&(foes.some(q=>plain(q.title)===plain(txt))||['соперники','тренировка','арена','босс','битва'].includes(plain(txt)))){
   message('Босс приходит сам. При атаке — «Щит», на мишень — «Кусь»!');
-  choices(['Лапу','Мышка','Бабочка']);return
+  choices(['Лапу','Клубок','Танец']);return
  }
- const j=jobFor(txt,n,direct,!!preview);
- if(j.type==='boss'){message('Босс приходит сам. При атаке — «Щит», на мишень — «Кусь»!');return}
- if(gameText[j.type]){gameStart(j.type);return true}
- startAction(txt,j,false,false,n);return true
+ // Проверяем до jobFor, чтобы отклонённая команда не меняла историю и дружбу.
+ const parsed=direct?{key:direct,word:txt}:parseText(txt);
+ if(gameText[parsed.key]||/^(?:кот|котик) (?:босс|битва|арена|тренировка)$/.test(plain(txt)))return false;
+ const j=jobFor(txt,n,direct,!!preview,parsed);
+ if(gameText[j.type])return false;
+ startAction(txt,j,false,false,viewerName(n));return true
 }
 function finishAction(){
  active=null;tagActive('');$('progress').style.transform='scaleX(0)';$('state').textContent='На связи';props('');
@@ -2068,12 +2097,12 @@ function resetViewer(){
  message(p.role?n+', мой '+p.role+'! Как катка?':'Мяу, '+n+'! Ты на какой роли играешь?');
  choices(p.role?['Победа','Проиграли','Моя команда']:options);presentBonus()
 }
-const demo=['lights','bush','boss','praise','build','pet','parcel','feed','snow','play','dance','laser','box','love','meteor','wink','hello','roll','loss','return','sleep','stealth','brush','duel','scarf','banter'];
+const demo=['lights','bush','boss','praise','build','pet','parcel','feed','snow','play','dance','laser','box','love','wink','hello','roll','loss','return','sleep','stealth','brush','duel','scarf','banter'];
 let seq=0;
 function advance(){
  if(seq===0)guests.delete('Чат');
  const k=demo[seq];seq=(seq+1)%demo.length;findPage(k);
- if(gameText[k])gameStart(k,true);else startAction(acts[k][0],jobFor('','Чат',k,true),true)
+ if(k==='boss')gameStart(k,true);else startAction(acts[k][0],jobFor('','Чат',k,true),true)
 }
 function tick(now){
  requestAnimationFrame(tick);
@@ -2165,8 +2194,8 @@ function addGroup(label,list){
 }
 Object.keys(skins).forEach(k=>button('looks',portrait(k)+'<span>'+skins[k][0]+'</span>',()=>{if(away)return;skin=k;mount();hud();drawPose(pose(active?.type||'',active?.t||0,clock,cursor))}));
 groups.forEach((name,index)=>button('modes',name,()=>controls(index)));
-addGroup('Диалоги',hintTopics.filter(t=>t!=='Команды').map(t=>[t]));
-groups.forEach((name,i)=>addGroup(name,pages[i].filter(k=>k!=='boss').map(k=>[acts[k][0],k])));
+addGroup('Диалоги',hintTopics.map(t=>[t]));
+groups.forEach((name,i)=>addGroup(name,pages[i].filter(k=>!gameText[k]).map(k=>[acts[k][0],k])));
 $('guest').onchange=()=>{if(!game)resetViewer()};
 $('model').onpointermove=e=>{
  const r=$('model').getBoundingClientRect();goal=[lim(2*(e.clientX-r.left)/r.width-1,-1,1),lim(2*(e.clientY-r.top)/r.height-1,-1,1)]
@@ -2175,7 +2204,7 @@ $('model').onpointerleave=()=>goal=[0,0];
 $('model').onclick=()=>{if(!game)run('Погладить','pet')};
 $('model').onkeydown=e=>{if(!game&&(e.key==='Enter'||e.key===' ')){e.preventDefault();run('Погладить','pet')}};
 $('dialogue').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(v){if(game?.training||preview||auto)run(v);else chatCommand(v);$('msg').value=''}};
-$('shuffle').onclick=()=>{if(away)return;if(game)gameStop();const k=choose(keys.filter(x=>x!=='boss').join('|'));findPage(k);run(acts[k][0],k)};
+$('shuffle').onclick=()=>{if(away)return;if(game)gameStop();const k=choose(chatActions.join('|'));findPage(k);run(acts[k][0],k)};
 $('auto').onclick=()=>{if(away)return;if(auto){autoSet(false);resetViewer()}else{if(game)gameStop();seq=0;autoSet(true);advance()}};
 $('help').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
@@ -2282,7 +2311,7 @@ function handleLive(raw){
  if(away||paused)return;
  const txt=data.comment.trim().slice(0,100),v=plain(txt);
  if(!v)return;
- const who=String(data.uniqueId||data.user?.uniqueId||data.nickname||data.user?.nickname||data.userId||'Чат').slice(0,32);
+ const who=chatViewer(data);
  if(game){chatCommand(txt,who);return}
  // Случайные сообщения не прерывают реплики и не открывают меню на стриме.
  if(active||bonus.length||isBite(v)||['щит','защита','команды','помощь'].includes(v))return;
